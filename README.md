@@ -2,7 +2,13 @@
 
 A personal tool for finding public creator, gaming, coding, music and writing profiles by name or handle.
 
-## Run it
+## Easy start (Windows)
+
+1. Install Node.js once from https://nodejs.org (the big green button, then click through the installer).
+2. On this page click the green **Code** button, then **Download ZIP**, and unzip it somewhere you like (for example a new folder in `C:\`).
+3. Double-click **Start People Finder.bat**. Your browser opens the app. Close the black window to stop it.
+
+## Run it (command line)
 
 ```
 node server.js
