@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>People Finder</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#15171a);--panel:light-dark(#fff,#1e2125);--ink:light-dark(#1b1d21,#eceae4);--mute:light-dark(#6b6f76,#9a9ea6);--line:light-dark(#dcdad2,#33373d);--acc:light-dark(#0b5cad,#6db3f2);--accink:light-dark(#fff,#0d1620);--ok:light-dark(#17703a,#6fcf97)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 16px;position:sticky;top:0;z-index:5}
+.bar{max-width:1280px;margin:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0 12px 0 0}
+input,select,button,textarea{font:inherit;color:inherit}
+input[type=text],input:not([type]),select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-height:40px}
+#q{flex:1 1 280px;font-size:16px}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button.sm{min-height:30px;padding:3px 9px;font-size:13px}
+button.link{border:0;background:none;color:var(--acc);padding:0 4px;min-height:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:1280px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+section,aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.note{color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.tabs button{flex:none;white-space:nowrap}
+.tabs button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.tabs .n{opacity:.75;margin-left:5px;font-size:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;display:grid;gap:3px}
+.card b{overflow-wrap:anywhere}
+.card a{color:var(--acc);overflow-wrap:anywhere;font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}
+.chip{border:1px solid var(--line);border-radius:99px;padding:3px 11px;min-height:30px;font-size:13px}
+.prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--acc);width:0}
+.side-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.side-tabs button{flex:1;padding:6px 4px}
+.side-tabs button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;display:flex;gap:8px;align-items:center}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;padding:6px 0 4px 22px}
+label{display:flex;gap:6px;align-items:center}
+form.f{display:grid;gap:6px;margin-top:8px}
+h3{font-size:14px;margin:14px 0 6px}
+.links{columns:2 190px;gap:14px;font-size:13px}
+.links a{display:block;color:var(--acc);padding:1px 0;overflow-wrap:anywhere}
+.empty{color:var(--mute);padding:18px 4px}
+.fav{color:#d9a400}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>People Finder</h1>
+    <input id="q" type="text" placeholder="Name or handle to look for" autocomplete="off" aria-label="Name">
+    <button id="fav" title="Favorite this name" aria-label="Favorite this name">☆</button>
+    <button id="go" class="pri">Search</button>
+  </div>
+</header>
+
+<main>
+  <div>
+    <section id="results"><p class="empty">Type a name and press Search. Only categories that turn up something get a tab.</p></section>
+  </div>
+
+  <aside>
+    <div class="side-tabs" id="sidetabs">
+      <button data-a="side" data-v="sites">Sites</button>
+      <button data-a="side" data-v="templates">Templates</button>
+      <button data-a="side" data-v="saved">Saved</button>
+      <button data-a="side" data-v="favs">Favorites</button>
+    </div>
+    <div id="side"></div>
+  </aside>
+</main>
+
+<script src="sites.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'people-finder-v1';
+const uid = () => Math.random().toString(36).slice(2, 10);
+const isHttps = u => /^https:\/\//i.test(u);
+
+/* ---------- state (kept in this browser's localStorage only) ---------- */
+const blank = () => ({ customCats: [], customSites: [], offSites: {}, offCats: {}, templates: [], saved: [], favs: [] });
+let st = (() => { try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return blank(); } })();
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+
+let server = false, side = 'sites', cur = { run: 0, name: '', hits: [], total: 0, done: 0, busy: false, tab: null, ctl: null };
+
+/* ---------- catalog: built-in + custom ---------- */
+const allCats = () => [...CATS.map(([id, name]) => ({ id, name })), ...st.customCats.map(c => ({ ...c, custom: true }))];
+const allSites = () => [
+  ...SITES.map(([cat, name, search, profile, fl]) => ({
+    id: 'b:' + name, cat, name, profile,
+    search: search.startsWith('g:') ? `https://www.google.com/search?q=%22{q}%22+site%3A${search.slice(2)}` : search,
+    probe: !fl.includes('n') && !!profile, sub: fl.includes('s')
+  })),
+  ...st.customSites.map(s => ({ ...s, custom: true }))
+];
+const active = () => allSites().filter(s => !st.offSites[s.id] && !st.offCats[s.cat]);
+const fill = (t, v) => t.replace(/\{q\}/g, encodeURIComponent(v.q ?? '')).replace(/\{h\}/g, encodeURIComponent(v.h ?? ''));
+
+/* ---------- names, handles, alternates ---------- */
+const NICK = { robert: ['bob', 'rob', 'bobby'], william: ['bill', 'will', 'billy'], james: ['jim', 'jimmy'], richard: ['rick', 'rich'], michael: ['mike'], elizabeth: ['liz', 'beth'], katherine: ['kate', 'katie'], jennifer: ['jen', 'jenny'], christopher: ['chris'], matthew: ['matt'], joseph: ['joe'], thomas: ['tom'], daniel: ['dan'], anthony: ['tony'], margaret: ['maggie', 'meg'], alexander: ['alex'], nicholas: ['nick'], jonathan: ['jon'], samuel: ['sam'], benjamin: ['ben'], andrew: ['andy', 'drew'], edward: ['ed', 'eddie'], charles: ['charlie'], patricia: ['pat'], susan: ['sue'], stephanie: ['steph'], rebecca: ['becky'], jessica: ['jess'], steven: ['steve'], timothy: ['tim'], david: ['dave'], kenneth: ['ken'], gregory: ['greg'], peter: ['pete'], joshua: ['josh'], zachary: ['zach'] };
+const REV = {}; for (const [f, ns] of Object.entries(NICK)) for (const n of ns) (REV[n] ||= []).push(f);
+
+const tokens = n => n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s._-]/g, ' ').trim().split(/\s+/).filter(Boolean);
+function handles(name) {
+  const t = tokens(name);
+  if (t.length < 2) return t.slice(0, 1);
+  const f = t[0], l = t[t.length - 1];
+  return [...new Set([f + l, f + '.' + l, f + '_' + l, f + '-' + l, l + f, f[0] + l])].slice(0, 6);
+}
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+function nickAlts(name) {
+  const t = name.trim().split(/\s+/);
+  if (t.length < 2) return [];
+  const first = t[0].toLowerCase(), rest = t.slice(1).join(' ');
+  return [...(NICK[first] || []), ...(REV[first] || [])].map(n => cap(n) + ' ' + rest);
+}
+function titleName(t) {
+  const x = t.split(/\s[|•·–—-]\s|\s\(|\s@|\son\s/)[0].trim();
+  const w = x.split(/\s+/);
+  return w.length >= 2 && w.length <= 4 && /^[\p{L}][\p{L}\s.'-]{2,40}$/u.test(x) ? x : '';
+}
+function altNames() {
+  const q = cur.name.toLowerCase(), seen = new Map();
+  for (const h of cur.hits) { const n = titleName(h.title || ''); if (n && n.toLowerCase() !== q) seen.set(n, (seen.get(n) || 0) + 1); }
+  const fromPages = [...seen.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  return [...new Set([...fromPages, ...nickAlts(cur.name)])].slice(0, 8);
+}
+
+/* ---------- search ---------- */
+async function search(raw) {
+  const name = raw.trim().replace(/^@/, '');
+  if (!name) return;
+  cur.ctl?.abort();
+  const ctl = new AbortController(), run = ++cur.run;
+  cur = { run, name, hits: [], total: 0, done: 0, busy: false, tab: null, ctl };
+  $('#q').value = name; updFav();
+  const hs = handles(name), sites = active();
+  const items = [];
+  if (server) for (const s of sites) if (s.profile && s.probe) for (const h of hs) {
+    const ok = s.sub ? /^[a-z0-9-]+$/.test(h) : /^[a-z0-9._-]+$/i.test(h);
+    if (ok && isHttps(fill(s.profile, { h }))) items.push({ id: s.id + '|' + h, url: fill(s.profile, { h }) });
+  }
+  cur.total = items.length; cur.busy = items.length > 0;
+  render();
+  if (!items.length) return;
+  try {
+    const r = await fetch('api/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items }), signal: ctl.signal });
+    const rd = r.body.getReader(), dec = new TextDecoder();
+    let buf = '', dirty = false;
+    const flush = () => { if (dirty && run === cur.run) { dirty = false; render(); } };
+    const tick = setInterval(flush, 300);
+    while (true) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 1);
+        if (!line || run !== cur.run) continue;
+        const m = JSON.parse(line); cur.done++; dirty = true;
+        if (m.status === 'hit') { const [sid, h] = m.id.split('|'); cur.hits.push({ site: sid, h, url: m.url, title: m.title || '' }); }
+      }
+    }
+    clearInterval(tick);
+  } catch (e) { if (e.name === 'AbortError') return; }
+  if (run === cur.run) { cur.busy = false; render(); }
+}
+
+/* ---------- results ---------- */
+const catOf = id => allCats().find(c => c.id === id);
+const siteOf = id => allSites().find(s => s.id === id);
+const isSaved = url => st.saved.some(x => x.url === url);
+
+function resultTabs() {
+  const sites = active();
+  if (server) {
+    const m = new Map();
+    for (const h of cur.hits) { const s = siteOf(h.site); if (s) m.set(s.cat, (m.get(s.cat) || 0) + 1); }
+    return allCats().filter(c => m.has(c.id)).map(c => ({ ...c, n: m.get(c.id) }));
+  }
+  const cats = new Set(sites.map(s => s.cat));
+  return allCats().filter(c => cats.has(c.id)).map(c => ({ ...c, n: sites.filter(s => s.cat === c.id).length }));
+}
+
+function card(url, title, site, cat) {
+  return `<div class="card"><div class="row"><b>${esc(title)}</b><span class="badge">${esc(site)}</span></div>
+  <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>
+  <div class="row"><button class="sm" data-a="save" data-url="${esc(url)}" data-t="${esc(title)}" data-site="${esc(site)}" data-cat="${esc(cat)}">${isSaved(url) ? 'Saved ✓' : 'Save'}</button></div></div>`;
+}
+
+function render() {
+  const el = $('#results');
+  if (!cur.name) return;
+  const tabs = resultTabs();
+  if (!tabs.some(t => t.id === cur.tab)) cur.tab = tabs[0]?.id ?? null;
+  const hs = handles(cur.name), alts = altNames();
+  let h = `<div class="row" style="justify-content:space-between"><b>Results for “${esc(cur.name)}”</b>`;
+  h += server ? `<span class="note">${cur.busy ? `Checking ${cur.done}/${cur.total}…` : `Checked ${cur.total} profile addresses`}</span>` : `<span class="note">Link mode: start the local server (node server.js) to check profiles automatically.</span>`;
+  h += `</div>`;
+  if (cur.busy) h += `<div class="prog"><i style="width:${cur.total ? Math.round(cur.done / cur.total * 100) : 0}%"></i></div>`;
+  if (alts.length) h += `<p class="row"><span class="note">Also try:</span>${alts.map(a => `<button class="chip" data-a="again" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</p>`;
+  h += `<div class="tabs" role="tablist">${tabs.map(t => `<button role="tab" class="${t.id === cur.tab ? 'on' : ''}" data-a="tab" data-v="${esc(t.id)}">${esc(t.name)}<span class="n">${t.n}</span></button>`).join('')}</div>`;
+  if (!tabs.length) h += `<p class="empty">${cur.busy ? 'Looking…' : 'No profile addresses turned up in the enabled sites. The search links below may still find something.'}</p>`;
+  else if (server) {
+    for (const x of cur.hits) { const s = siteOf(x.site); if (s && s.cat === cur.tab) h += card(x.url, x.title || x.h, s.name, catOf(s.cat)?.name); }
+    h += `<p class="note">A matching handle isn't proof it's the same person. Open each result and judge for yourself.</p>`;
+  } else {
+    for (const s of active().filter(s => s.cat === cur.tab)) {
+      h += `<div class="card"><div class="row"><b>${esc(s.name)}</b></div><div class="row"><a href="${esc(fill(s.search, { q: cur.name }))}" target="_blank" rel="noopener noreferrer">Search “${esc(cur.name)}”</a></div>`;
+      if (s.profile) h += `<div class="row">${hs.map(x => `<a href="${esc(fill(s.profile, { h: x }))}" target="_blank" rel="noopener noreferrer">${esc(x)}</a>`).join(' · ')}</div>`;
+      h += `</div>`;
+    }
+  }
+  h += `<h3>Search by name on every enabled site</h3>`;
+  for (const c of allCats()) {
+    const ss = active().filter(s => s.cat === c.id && isHttps(fill(s.search, { q: 'x' })));
+    if (!ss.length) continue;
+    h += `<details><summary>${esc(c.name)} <span class="note">${ss.length}</span></summary><div class="links">${ss.map(s => `<a href="${esc(fill(s.search, { q: cur.name }))}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>`).join('')}</div></details>`;
+  }
+  el.innerHTML = h;
+}
+
+/* ---------- side panels ---------- */
+function renderSide() {
+  document.querySelectorAll('#sidetabs button').forEach(b => b.classList.toggle('on', b.dataset.v === side));
+  const el = $('#side');
+  if (side === 'sites') el.innerHTML = sitesPanel();
+  if (side === 'templates') el.innerHTML = templatesPanel();
+  if (side === 'saved') el.innerHTML = savedPanel();
+  if (side === 'favs') el.innerHTML = favsPanel();
+}
+
+function sitesPanel() {
+  const cats = allCats(), sites = allSites();
+  let h = `<p class="note">Tick what to search. Add your own categories and sites below.</p>`;
+  for (const c of cats) {
+    const ss = sites.filter(s => s.cat === c.id);
+    h += `<details><summary><label><input type="checkbox" data-a="cat" data-v="${esc(c.id)}" ${st.offCats[c.id] ? '' : 'checked'}><b>${esc(c.name)}</b></label><span class="note">${ss.length}</span>${c.custom ? `<button class="link" data-a="delcat" data-v="${esc(c.id)}">remove</button>` : ''}</summary>
+    <div class="sites">${ss.map(s => `<label><input type="checkbox" data-a="site" data-v="${esc(s.id)}" ${st.offSites[s.id] ? '' : 'checked'}>${esc(s.name)}${s.custom ? `<button class="link" data-a="delsite" data-v="${esc(s.id)}" title="Remove">✕</button>` : ''}</label>`).join('') || '<span class="note">No sites yet</span>'}</div></details>`;
+  }
+  h += `<h3>Add a category</h3><form class="f" data-form="cat"><input name="name" placeholder="Category name" required maxlength="40"><button class="sm">Add category</button></form>`;
+  h += `<h3>Add a site</h3><form class="f" data-form="site">
+    <input name="name" placeholder="Site name" required maxlength="40">
+    <select name="cat">${cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>
+    <input name="search" placeholder="Search URL with {q}  e.g. https://example.com/search?q={q}" required>
+    <input name="profile" placeholder="Profile URL with {h} (optional)  e.g. https://example.com/{h}">
+    <label><input type="checkbox" name="probe" checked>Check guessed profiles automatically</label>
+    <button class="sm">Add site</button><span class="note" id="formerr"></span></form>`;
+  h += `<h3>Backup</h3><div class="row"><button class="sm" data-a="export">Export everything</button><button class="sm" data-a="import">Import</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
+    <p class="note">Everything is stored only in this browser. Export makes a file when you ask for one.</p>`;
+  return h;
+}
+
+const BUILTIN_T = () => [
+  { name: 'Everything', builtin: true, offSites: {}, offCats: {} },
+  { name: 'Creators & streamers', builtin: true, offSites: {}, offCats: Object.fromEntries(allCats().filter(c => !['social', 'video', 'music'].includes(c.id)).map(c => [c.id, 1])) },
+  { name: 'Builders & makers', builtin: true, offSites: {}, offCats: Object.fromEntries(allCats().filter(c => !['tech', 'gaming', 'writing'].includes(c.id)).map(c => [c.id, 1])) },
+];
+function templatesPanel() {
+  const all = [...BUILTIN_T(), ...st.templates];
+  return `<p class="note">A template remembers which categories and sites are ticked, including your own.</p>
+  ${all.map((t, i) => `<div class="card"><div class="row"><b>${esc(t.name)}</b>${t.builtin ? '<span class="badge">built-in</span>' : ''}</div><div class="row"><button class="sm" data-a="applyt" data-v="${i}">Use</button>${t.builtin ? '' : `<button class="sm" data-a="delt" data-v="${i - 3}">Delete</button>`}</div></div>`).join('')}
+  <form class="f" data-form="tpl"><input name="name" placeholder="Name this selection" required maxlength="40"><button class="sm">Save current selection as template</button></form>`;
+}
+
+function savedPanel() {
+  if (!st.saved.length) return `<p class="empty">Nothing saved yet. Use Save on any result.</p>`;
+  return `<div class="row"><button class="sm" data-a="exportsaved">Export saved</button></div>` + st.saved.map(x => `<div class="card"><div class="row"><b>${esc(x.title || x.url)}</b></div><div class="row"><span class="badge">${esc(x.site)}</span><span class="badge">${esc(x.cat)}</span><span class="note">for “${esc(x.name)}”</span></div><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.url)}</a><div class="row"><button class="sm" data-a="unsave" data-v="${esc(x.id)}">Remove</button></div></div>`).join('');
+}
+
+function favsPanel() {
+  if (!st.favs.length) return `<p class="empty">Star a name next to the search box to keep it here.</p>`;
+  return st.favs.map(f => `<div class="card"><div class="row"><b class="fav">★</b><button class="link" data-a="again" data-v="${esc(f.name)}">${esc(f.name)}</button><button class="sm" data-a="unfav" data-v="${esc(f.name)}">Remove</button></div></div>`).join('');
+}
+
+/* ---------- actions ---------- */
+const download = (name, obj) => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
+  a.download = name; document.body.append(a); a.click(); a.remove();
+};
+const curName = () => $('#q').value.trim().replace(/^@/, '');
+function updFav() { const on = st.favs.some(f => f.name.toLowerCase() === curName().toLowerCase()); const b = $('#fav'); b.textContent = on ? '★' : '☆'; b.classList.toggle('fav', on); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (b.type === 'checkbox') return;
+  if (a === 'side') { side = v; renderSide(); }
+  else if (a === 'tab') { cur.tab = v; render(); }
+  else if (a === 'again') search(v);
+  else if (a === 'save') {
+    if (!isSaved(b.dataset.url)) st.saved.unshift({ id: uid(), name: cur.name, site: b.dataset.site, cat: b.dataset.cat, title: b.dataset.t, url: b.dataset.url, at: Date.now() });
+    persist(); render(); if (side === 'saved') renderSide();
+  }
+  else if (a === 'unsave') { st.saved = st.saved.filter(x => x.id !== v); persist(); renderSide(); render(); }
+  else if (a === 'unfav') { st.favs = st.favs.filter(f => f.name !== v); persist(); renderSide(); updFav(); }
+  else if (a === 'delcat') {
+    if (!confirm('Remove this category and its sites?')) return;
+    st.customCats = st.customCats.filter(c => c.id !== v); st.customSites = st.customSites.filter(s => s.cat !== v); persist(); renderSide(); render();
+  }
+  else if (a === 'delsite') { st.customSites = st.customSites.filter(s => s.id !== v); persist(); renderSide(); render(); }
+  else if (a === 'applyt') { const t = [...BUILTIN_T(), ...st.templates][+v]; if (t) { st.offSites = { ...t.offSites }; st.offCats = { ...t.offCats }; persist(); side = 'sites'; renderSide(); if (cur.name) render(); } }
+  else if (a === 'delt') { st.templates.splice(+v, 1); persist(); renderSide(); }
+  else if (a === 'export') download('people-finder-backup.json', st);
+  else if (a === 'exportsaved') download('people-finder-saved.json', st.saved);
+  else if (a === 'import') $('#imp').click();
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'imp') {
+    const f = t.files[0]; if (!f) return;
+    f.text().then(txt => { try { st = { ...blank(), ...JSON.parse(txt) }; persist(); renderSide(); updFav(); render(); } catch { alert('That file could not be read.'); } });
+    return;
+  }
+  if (t.type !== 'checkbox' || !t.dataset.a) return;
+  const map = t.dataset.a === 'cat' ? st.offCats : t.dataset.a === 'site' ? st.offSites : null;
+  if (!map) return;
+  if (t.checked) delete map[t.dataset.v]; else map[t.dataset.v] = 1;
+  persist(); if (cur.name) render();
+});
+
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]');
+  if (!f) return;
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  if (f.dataset.form === 'cat') {
+    st.customCats.push({ id: 'c:' + uid(), name: d.name.trim() });
+  } else if (f.dataset.form === 'site') {
+    const err = $('#formerr'), search = d.search.trim(), profile = (d.profile || '').trim();
+    if (!isHttps(search) || !search.includes('{q}')) return err.textContent = 'Search URL must start with https:// and contain {q}.';
+    if (profile && (!isHttps(profile) || !profile.includes('{h}'))) return err.textContent = 'Profile URL must start with https:// and contain {h}.';
+    st.customSites.push({ id: 'u:' + uid(), name: d.name.trim(), cat: d.cat, search, profile, probe: !!profile && !!d.probe, sub: /^https:\/\/\{h\}\./.test(profile) });
+  } else if (f.dataset.form === 'tpl') {
+    st.templates.push({ name: d.name.trim(), offSites: { ...st.offSites }, offCats: { ...st.offCats } });
+  }
+  persist(); renderSide(); if (cur.name) render();
+});
+
+$('#go').addEventListener('click', () => search($('#q').value));
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') search($('#q').value); });
+$('#q').addEventListener('input', updFav);
+$('#fav').addEventListener('click', () => {
+  const n = curName(); if (!n) return;
+  const i = st.favs.findIndex(f => f.name.toLowerCase() === n.toLowerCase());
+  if (i >= 0) st.favs.splice(i, 1); else st.favs.unshift({ name: n, at: Date.now() });
+  persist(); updFav(); if (side === 'favs') renderSide();
+});
+
+renderSide(); updFav();
+fetch('api/ping').then(r => r.json()).then(j => { server = !!j.ok; if (cur.name) render(); }).catch(() => { server = false; });
+}
+</script>
+</body>
+</html>

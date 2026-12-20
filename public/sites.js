@@ -1,0 +1,115 @@
+// Built-in categories and sites.
+// Site row: [category id, name, search URL, profile URL, flags]
+//   search:  {q} = the typed name (URL-encoded). "g:domain" = Google site: search.
+//   profile: {h} = a guessed handle (optional). Used by the local checker.
+//   flags:   n = site blocks bots, so don't auto-check (link only)
+//            s = handle is a subdomain (letters, digits, hyphens only)
+const CATS = [
+  ['social', 'Social Media'],
+  ['video', 'Video & Livestreaming'],
+  ['gaming', 'Gaming'],
+  ['tech', 'Tech, Coding & Creative'],
+  ['music', 'Music & Audio'],
+  ['writing', 'Writing & Media'],
+];
+
+const SITES = [
+  // Social Media
+  ['social', 'Facebook', 'https://www.facebook.com/search/people/?q={q}', '', ''],
+  ['social', 'Instagram', 'g:instagram.com', 'https://www.instagram.com/{h}/', 'n'],
+  ['social', 'X (Twitter)', 'https://x.com/search?q={q}&f=user', 'https://x.com/{h}', 'n'],
+  ['social', 'TikTok', 'https://www.tiktok.com/search/user?q={q}', 'https://www.tiktok.com/@{h}', 'n'],
+  ['social', 'Snapchat', 'g:snapchat.com', 'https://www.snapchat.com/add/{h}', 'n'],
+  ['social', 'Threads', 'g:threads.net', 'https://www.threads.net/@{h}', 'n'],
+  ['social', 'Bluesky', 'https://bsky.app/search?q={q}', 'https://bsky.app/profile/{h}.bsky.social', ''],
+  ['social', 'Mastodon', 'g:mastodon.social', 'https://mastodon.social/@{h}', ''],
+  ['social', 'Pinterest', 'https://www.pinterest.com/search/users/?q={q}', 'https://www.pinterest.com/{h}/', 'n'],
+  ['social', 'Tumblr', 'g:tumblr.com', 'https://{h}.tumblr.com', 's'],
+  ['social', 'Reddit', 'https://www.reddit.com/search/?q={q}&type=people', 'https://www.reddit.com/user/{h}', 'n'],
+  ['social', 'Quora', 'https://www.quora.com/search?q={q}&type=profile', '', ''],
+  ['social', 'Lemon8', 'g:lemon8-app.com', '', ''],
+  ['social', 'VSCO', 'g:vsco.co', 'https://vsco.co/{h}', ''],
+  ['social', 'Truth Social', 'g:truthsocial.com', 'https://truthsocial.com/@{h}', 'n'],
+  ['social', 'Gab', 'g:gab.com', 'https://gab.com/{h}', ''],
+  ['social', 'MeWe', 'g:mewe.com', '', ''],
+  ['social', 'VK', 'https://vk.com/search?c%5Bsection%5D=people&c%5Bq%5D={q}', '', ''],
+  ['social', 'Weibo', 'https://s.weibo.com/user?q={q}', '', ''],
+
+  // Video & Livestreaming
+  ['video', 'YouTube', 'https://www.youtube.com/results?search_query={q}&sp=EgIQAg%253D%253D', 'https://www.youtube.com/@{h}', ''],
+  ['video', 'Twitch', 'https://www.twitch.tv/search?term={q}&type=channels', 'https://www.twitch.tv/{h}', 'n'],
+  ['video', 'Kick', 'https://kick.com/search?searchable={q}', 'https://kick.com/{h}', 'n'],
+  ['video', 'Rumble', 'https://rumble.com/search/channel?q={q}', 'https://rumble.com/user/{h}', ''],
+  ['video', 'Vimeo', 'https://vimeo.com/search/people?q={q}', 'https://vimeo.com/{h}', ''],
+  ['video', 'Dailymotion', 'g:dailymotion.com', 'https://www.dailymotion.com/{h}', ''],
+  ['video', 'Bigo Live', 'g:bigo.tv', '', ''],
+  ['video', 'LiveMe', 'g:liveme.com', '', ''],
+  ['video', 'YouNow', 'g:younow.com', 'https://www.younow.com/{h}', ''],
+  ['video', 'Trovo', 'g:trovo.live', 'https://trovo.live/s/{h}', ''],
+  ['video', 'Clapper', 'g:clapperapp.com', '', ''],
+  ['video', 'Triller', 'g:triller.co', 'https://triller.co/@{h}', ''],
+
+  // Gaming
+  ['gaming', 'Steam', 'https://steamcommunity.com/search/users/#text={q}', 'https://steamcommunity.com/id/{h}', ''],
+  ['gaming', 'Xbox', 'https://xboxgamertag.com/search/{q}', '', ''],
+  ['gaming', 'PlayStation Network', 'https://psnprofiles.com/search/users?q={q}', 'https://psnprofiles.com/{h}', ''],
+  ['gaming', 'Roblox', 'https://www.roblox.com/search/users?keyword={q}', '', ''],
+  ['gaming', 'Minecraft (NameMC)', 'https://namemc.com/search?q={q}', 'https://namemc.com/profile/{h}', 'n'],
+  ['gaming', 'itch.io', 'g:itch.io', 'https://{h}.itch.io', 's'],
+  ['gaming', 'Chess.com', 'https://www.chess.com/members?name={q}', 'https://www.chess.com/member/{h}', ''],
+  ['gaming', 'Lichess', 'g:lichess.org', 'https://lichess.org/@/{h}', ''],
+  ['gaming', 'Speedrun.com', 'https://www.speedrun.com/search?q={q}', 'https://www.speedrun.com/users/{h}', ''],
+  ['gaming', 'osu!', 'https://osu.ppy.sh/users?query={q}', 'https://osu.ppy.sh/users/{h}', ''],
+  ['gaming', 'Faceit', 'g:faceit.com', 'https://www.faceit.com/en/players/{h}', ''],
+  ['gaming', 'VRChat', 'https://vrchat.com/home/search/{q}', '', ''],
+  ['gaming', 'Second Life', 'g:secondlife.com', 'https://my.secondlife.com/{h}', ''],
+
+  // Tech, Coding & Creative
+  ['tech', 'GitHub', 'https://github.com/search?q={q}&type=users', 'https://github.com/{h}', ''],
+  ['tech', 'GitLab', 'https://gitlab.com/search?search={q}&scope=users', 'https://gitlab.com/{h}', ''],
+  ['tech', 'Bitbucket', 'g:bitbucket.org', 'https://bitbucket.org/{h}/', ''],
+  ['tech', 'Stack Overflow', 'https://stackoverflow.com/users?tab=Reputation&search={q}', '', ''],
+  ['tech', 'Hacker News', 'g:news.ycombinator.com', 'https://news.ycombinator.com/user?id={h}', ''],
+  ['tech', 'Dev.to', 'https://dev.to/search?q={q}&filters=class_name:User', 'https://dev.to/{h}', ''],
+  ['tech', 'Kaggle', 'https://www.kaggle.com/search?q={q}', 'https://www.kaggle.com/{h}', ''],
+  ['tech', 'Hugging Face', 'https://huggingface.co/search/full-text?q={q}', 'https://huggingface.co/{h}', ''],
+  ['tech', 'Replit', 'g:replit.com', 'https://replit.com/@{h}', ''],
+  ['tech', 'CodePen', 'g:codepen.io', 'https://codepen.io/{h}', ''],
+  ['tech', 'Behance', 'https://www.behance.net/search/users?search={q}', 'https://www.behance.net/{h}', ''],
+  ['tech', 'Dribbble', 'https://dribbble.com/search/{q}', 'https://dribbble.com/{h}', ''],
+  ['tech', 'DeviantArt', 'https://www.deviantart.com/search?q={q}', 'https://www.deviantart.com/{h}', ''],
+  ['tech', 'ArtStation', 'https://www.artstation.com/search?query={q}&type=artists', 'https://www.artstation.com/{h}', ''],
+  ['tech', 'Figma', 'g:figma.com', '', ''],
+  ['tech', 'Flickr', 'https://www.flickr.com/search/people/?username={q}', 'https://www.flickr.com/people/{h}', ''],
+  ['tech', '500px', 'https://500px.com/search?q={q}&type=users', 'https://500px.com/p/{h}', ''],
+  ['tech', 'Unsplash', 'https://unsplash.com/s/users/{q}', 'https://unsplash.com/@{h}', ''],
+  ['tech', 'Pixiv', 'https://www.pixiv.net/search_user.php?nick={q}', '', ''],
+  ['tech', 'Newgrounds', 'g:newgrounds.com', 'https://{h}.newgrounds.com', 's'],
+
+  // Music & Audio
+  ['music', 'Spotify', 'https://open.spotify.com/search/{q}/artists', 'https://open.spotify.com/user/{h}', 'n'],
+  ['music', 'SoundCloud', 'https://soundcloud.com/search/people?q={q}', 'https://soundcloud.com/{h}', ''],
+  ['music', 'Bandcamp', 'https://bandcamp.com/search?q={q}', 'https://{h}.bandcamp.com', 's'],
+  ['music', 'Apple Music', 'https://music.apple.com/us/search?term={q}', '', ''],
+  ['music', 'Last.fm', 'https://www.last.fm/search?q={q}', 'https://www.last.fm/user/{h}', ''],
+  ['music', 'Mixcloud', 'https://www.mixcloud.com/search/?mixcloud_query={q}', 'https://www.mixcloud.com/{h}/', ''],
+  ['music', 'Audiomack', 'https://audiomack.com/search?q={q}', 'https://audiomack.com/{h}', ''],
+  ['music', 'Genius', 'https://genius.com/search?q={q}', '', ''],
+  ['music', 'Discogs', 'https://www.discogs.com/search/?q={q}&type=all', 'https://www.discogs.com/user/{h}', ''],
+  ['music', 'Smule', 'g:smule.com', 'https://www.smule.com/{h}', ''],
+  ['music', 'Clubhouse', 'g:clubhouse.com', '', ''],
+
+  // Writing & Media
+  ['writing', 'Medium', 'https://medium.com/search/users?q={q}', 'https://medium.com/@{h}', ''],
+  ['writing', 'Substack', 'https://substack.com/search/{q}?searching=users', 'https://{h}.substack.com', 's'],
+  ['writing', 'WordPress', 'g:wordpress.com', 'https://{h}.wordpress.com', 's'],
+  ['writing', 'Blogger', 'g:blogspot.com', 'https://{h}.blogspot.com', 's'],
+  ['writing', 'Ghost', 'g:ghost.io', '', ''],
+  ['writing', 'Wattpad', 'https://www.wattpad.com/search/{q}/people', 'https://www.wattpad.com/user/{h}', ''],
+  ['writing', 'Archive of Our Own', 'https://archiveofourown.org/people/search?people_search%5Bquery%5D={q}', 'https://archiveofourown.org/users/{h}/profile', ''],
+  ['writing', 'FanFiction.net', 'g:fanfiction.net', '', ''],
+  ['writing', 'Goodreads', 'https://www.goodreads.com/search?q={q}', '', ''],
+  ['writing', 'Letterboxd', 'https://letterboxd.com/search/members/{q}/', 'https://letterboxd.com/{h}/', ''],
+  ['writing', 'MyAnimeList', 'https://myanimelist.net/users.php?q={q}', 'https://myanimelist.net/profile/{h}', ''],
+  ['writing', 'IMDb', 'https://www.imdb.com/find/?q={q}&s=nm', '', ''],
+];
