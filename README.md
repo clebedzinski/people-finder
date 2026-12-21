@@ -2,6 +2,12 @@
 
 A personal tool for finding public creator, gaming, coding, music and writing profiles by name or handle.
 
+## Phone version (recommended)
+
+`app/index.html` is the version that runs inside the Claude app. It searches the web for each category, shows what it finds as cards in tabs (only categories with results get a tab), and keeps saved finds, favorites, custom categories, custom sites and templates in your Claude account. Results can be downloaded as a page.
+
+## Computer version
+
 ## Easy start (Windows)
 
 1. Install Node.js once from https://nodejs.org (the big green button, then click through the installer).
