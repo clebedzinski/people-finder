@@ -77,6 +77,7 @@ h2{font:600 32px/1.05 "Source Serif 4",Georgia,serif;margin:20px 0 6px}
 .foot .link{min-height:36px;padding:4px 0}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
 .foot span{overflow-wrap:anywhere}
+.via{font-size:13px;color:var(--mute);margin-top:8px}
 .empty{text-align:center;color:var(--mute);padding:36px 12px}
 .dl{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;height:44px;padding:0 14px;font-weight:600;font-size:15px}
 .dl svg{width:20px;height:20px;flex:none}
@@ -128,38 +129,50 @@ nav button[aria-current=page]{color:var(--pri);font-weight:600}
 /* ---------- built-in catalog: [category, site, domains] ---------- */
 const CATS = [['social', 'Social media'], ['video', 'Video & live'], ['gaming', 'Gaming'], ['tech', 'Tech & creative'], ['music', 'Music'], ['writing', 'Writing & media']];
 const SITES = [
-  ['social', 'Facebook', 'facebook.com'], ['social', 'Instagram', 'instagram.com'], ['social', 'X (Twitter)', 'x.com twitter.com'],
-  ['social', 'TikTok', 'tiktok.com'], ['social', 'Snapchat', 'snapchat.com'], ['social', 'Threads', 'threads.net threads.com'],
-  ['social', 'Bluesky', 'bsky.app'], ['social', 'Mastodon', 'mastodon.social mastodon.online mstdn.social mas.to'],
-  ['social', 'Pinterest', 'pinterest.com'], ['social', 'Tumblr', 'tumblr.com'], ['social', 'Reddit', 'reddit.com'],
-  ['social', 'Quora', 'quora.com'], ['social', 'Lemon8', 'lemon8-app.com'], ['social', 'VSCO', 'vsco.co'],
-  ['social', 'Truth Social', 'truthsocial.com'], ['social', 'Gab', 'gab.com'], ['social', 'MeWe', 'mewe.com'],
-  ['social', 'VK', 'vk.com'], ['social', 'Weibo', 'weibo.com'],
-  ['video', 'YouTube', 'youtube.com youtu.be'], ['video', 'Twitch', 'twitch.tv'], ['video', 'Kick', 'kick.com'],
-  ['video', 'Rumble', 'rumble.com'], ['video', 'Vimeo', 'vimeo.com'], ['video', 'Dailymotion', 'dailymotion.com'],
-  ['video', 'Bigo Live', 'bigo.tv'], ['video', 'LiveMe', 'liveme.com'], ['video', 'YouNow', 'younow.com'],
-  ['video', 'Trovo', 'trovo.live'], ['video', 'Clapper', 'clapperapp.com'], ['video', 'Triller', 'triller.co'],
-  ['gaming', 'Steam', 'steamcommunity.com'], ['gaming', 'Xbox', 'xbox.com'], ['gaming', 'PlayStation', 'psnprofiles.com playstation.com'],
-  ['gaming', 'Roblox', 'roblox.com'], ['gaming', 'Minecraft (NameMC)', 'namemc.com'], ['gaming', 'Epic Games', 'epicgames.com'],
-  ['gaming', 'itch.io', 'itch.io'], ['gaming', 'Chess.com', 'chess.com'], ['gaming', 'Lichess', 'lichess.org'],
-  ['gaming', 'Speedrun.com', 'speedrun.com'], ['gaming', 'osu!', 'osu.ppy.sh'], ['gaming', 'Faceit', 'faceit.com'],
-  ['gaming', 'VRChat', 'vrchat.com'], ['gaming', 'Second Life', 'secondlife.com'],
-  ['tech', 'GitHub', 'github.com'], ['tech', 'GitLab', 'gitlab.com'], ['tech', 'Stack Overflow', 'stackoverflow.com'],
-  ['tech', 'Hacker News', 'news.ycombinator.com'], ['tech', 'Dev.to', 'dev.to'], ['tech', 'Kaggle', 'kaggle.com'],
-  ['tech', 'Hugging Face', 'huggingface.co'], ['tech', 'Replit', 'replit.com'], ['tech', 'CodePen', 'codepen.io'],
-  ['tech', 'Behance', 'behance.net'], ['tech', 'Dribbble', 'dribbble.com'], ['tech', 'DeviantArt', 'deviantart.com'],
-  ['tech', 'ArtStation', 'artstation.com'], ['tech', 'Figma', 'figma.com'], ['tech', 'Flickr', 'flickr.com'],
-  ['tech', '500px', '500px.com'], ['tech', 'Unsplash', 'unsplash.com'], ['tech', 'Pixiv', 'pixiv.net'], ['tech', 'Newgrounds', 'newgrounds.com'],
-  ['music', 'Spotify', 'spotify.com'], ['music', 'SoundCloud', 'soundcloud.com'], ['music', 'Bandcamp', 'bandcamp.com'],
-  ['music', 'Apple Music', 'music.apple.com'], ['music', 'Last.fm', 'last.fm'], ['music', 'Mixcloud', 'mixcloud.com'],
-  ['music', 'Audiomack', 'audiomack.com'], ['music', 'Genius', 'genius.com'], ['music', 'Discogs', 'discogs.com'],
-  ['music', 'Smule', 'smule.com'], ['music', 'Clubhouse', 'clubhouse.com'],
-  ['writing', 'Medium', 'medium.com'], ['writing', 'Substack', 'substack.com'], ['writing', 'WordPress', 'wordpress.com'],
-  ['writing', 'Blogger', 'blogspot.com blogger.com'], ['writing', 'Ghost', 'ghost.io'], ['writing', 'Wattpad', 'wattpad.com'],
-  ['writing', 'Archive of Our Own', 'archiveofourown.org'], ['writing', 'FanFiction.net', 'fanfiction.net'],
-  ['writing', 'Goodreads', 'goodreads.com'], ['writing', 'Letterboxd', 'letterboxd.com'], ['writing', 'MyAnimeList', 'myanimelist.net'],
-  ['writing', 'IMDb', 'imdb.com'],
+  ['social', 'Facebook', 'facebook.com', 'https://www.facebook.com/{h}'], ['social', 'Instagram', 'instagram.com', 'https://www.instagram.com/{h}/'],
+  ['social', 'X (Twitter)', 'x.com twitter.com', 'https://x.com/{h}'], ['social', 'TikTok', 'tiktok.com', 'https://www.tiktok.com/@{h}'],
+  ['social', 'Snapchat', 'snapchat.com', 'https://www.snapchat.com/add/{h}'], ['social', 'Threads', 'threads.net threads.com', 'https://www.threads.net/@{h}'],
+  ['social', 'Bluesky', 'bsky.app', 'https://bsky.app/profile/{h}'], ['social', 'Mastodon', 'mastodon.social mastodon.online mstdn.social mas.to', ''],
+  ['social', 'Pinterest', 'pinterest.com', 'https://www.pinterest.com/{h}/'], ['social', 'Tumblr', 'tumblr.com', 'https://{h}.tumblr.com'],
+  ['social', 'Reddit', 'reddit.com', 'https://www.reddit.com/user/{h}'], ['social', 'Quora', 'quora.com', ''],
+  ['social', 'Lemon8', 'lemon8-app.com', 'https://www.lemon8-app.com/@{h}'], ['social', 'VSCO', 'vsco.co', 'https://vsco.co/{h}'],
+  ['social', 'Truth Social', 'truthsocial.com', 'https://truthsocial.com/@{h}'], ['social', 'Gab', 'gab.com', 'https://gab.com/{h}'],
+  ['social', 'MeWe', 'mewe.com', ''], ['social', 'VK', 'vk.com', 'https://vk.com/{h}'], ['social', 'Weibo', 'weibo.com', ''],
+  ['video', 'YouTube', 'youtube.com youtu.be', 'https://www.youtube.com/@{h}'], ['video', 'Twitch', 'twitch.tv', 'https://www.twitch.tv/{h}'],
+  ['video', 'Kick', 'kick.com', 'https://kick.com/{h}'], ['video', 'Rumble', 'rumble.com', 'https://rumble.com/c/{h}'],
+  ['video', 'Vimeo', 'vimeo.com', 'https://vimeo.com/{h}'], ['video', 'Dailymotion', 'dailymotion.com', 'https://www.dailymotion.com/{h}'],
+  ['video', 'Bigo Live', 'bigo.tv', ''], ['video', 'LiveMe', 'liveme.com', ''], ['video', 'YouNow', 'younow.com', 'https://www.younow.com/{h}'],
+  ['video', 'Trovo', 'trovo.live', 'https://trovo.live/s/{h}'], ['video', 'Clapper', 'clapperapp.com', ''], ['video', 'Triller', 'triller.co', 'https://triller.co/@{h}'],
+  ['gaming', 'Steam', 'steamcommunity.com', 'https://steamcommunity.com/id/{h}'], ['gaming', 'Xbox', 'xbox.com', ''],
+  ['gaming', 'PlayStation', 'psnprofiles.com playstation.com', 'https://psnprofiles.com/{h}'], ['gaming', 'Roblox', 'roblox.com', ''],
+  ['gaming', 'Minecraft (NameMC)', 'namemc.com', 'https://namemc.com/profile/{h}'], ['gaming', 'Epic Games', 'epicgames.com', ''],
+  ['gaming', 'itch.io', 'itch.io', 'https://{h}.itch.io'], ['gaming', 'Chess.com', 'chess.com', 'https://www.chess.com/member/{h}'],
+  ['gaming', 'Lichess', 'lichess.org', 'https://lichess.org/@/{h}'], ['gaming', 'Speedrun.com', 'speedrun.com', 'https://www.speedrun.com/users/{h}'],
+  ['gaming', 'osu!', 'osu.ppy.sh', 'https://osu.ppy.sh/users/{h}'], ['gaming', 'Faceit', 'faceit.com', 'https://www.faceit.com/en/players/{h}'],
+  ['gaming', 'VRChat', 'vrchat.com', ''], ['gaming', 'Second Life', 'secondlife.com', ''],
+  ['tech', 'GitHub', 'github.com', 'https://github.com/{h}'], ['tech', 'GitLab', 'gitlab.com', 'https://gitlab.com/{h}'],
+  ['tech', 'Stack Overflow', 'stackoverflow.com', ''], ['tech', 'Hacker News', 'news.ycombinator.com', 'https://news.ycombinator.com/user?id={h}'],
+  ['tech', 'Dev.to', 'dev.to', 'https://dev.to/{h}'], ['tech', 'Kaggle', 'kaggle.com', 'https://www.kaggle.com/{h}'],
+  ['tech', 'Hugging Face', 'huggingface.co', 'https://huggingface.co/{h}'], ['tech', 'Replit', 'replit.com', 'https://replit.com/@{h}'],
+  ['tech', 'CodePen', 'codepen.io', 'https://codepen.io/{h}'], ['tech', 'Behance', 'behance.net', 'https://www.behance.net/{h}'],
+  ['tech', 'Dribbble', 'dribbble.com', 'https://dribbble.com/{h}'], ['tech', 'DeviantArt', 'deviantart.com', 'https://www.deviantart.com/{h}'],
+  ['tech', 'ArtStation', 'artstation.com', 'https://www.artstation.com/{h}'], ['tech', 'Figma', 'figma.com', ''],
+  ['tech', 'Flickr', 'flickr.com', 'https://www.flickr.com/people/{h}'], ['tech', '500px', '500px.com', 'https://500px.com/p/{h}'],
+  ['tech', 'Unsplash', 'unsplash.com', 'https://unsplash.com/@{h}'], ['tech', 'Pixiv', 'pixiv.net', ''], ['tech', 'Newgrounds', 'newgrounds.com', 'https://{h}.newgrounds.com'],
+  ['music', 'Spotify', 'spotify.com', ''], ['music', 'SoundCloud', 'soundcloud.com', 'https://soundcloud.com/{h}'],
+  ['music', 'Bandcamp', 'bandcamp.com', 'https://{h}.bandcamp.com'], ['music', 'Apple Music', 'music.apple.com', ''],
+  ['music', 'Last.fm', 'last.fm', 'https://www.last.fm/user/{h}'], ['music', 'Mixcloud', 'mixcloud.com', 'https://www.mixcloud.com/{h}/'],
+  ['music', 'Audiomack', 'audiomack.com', 'https://audiomack.com/{h}'], ['music', 'Genius', 'genius.com', ''], ['music', 'Discogs', 'discogs.com', ''],
+  ['music', 'Smule', 'smule.com', 'https://www.smule.com/{h}'], ['music', 'Clubhouse', 'clubhouse.com', 'https://www.clubhouse.com/@{h}'],
+  ['writing', 'Medium', 'medium.com', 'https://medium.com/@{h}'], ['writing', 'Substack', 'substack.com', 'https://{h}.substack.com'],
+  ['writing', 'WordPress', 'wordpress.com', ''], ['writing', 'Blogger', 'blogspot.com blogger.com', ''], ['writing', 'Ghost', 'ghost.io', ''],
+  ['writing', 'Wattpad', 'wattpad.com', 'https://www.wattpad.com/user/{h}'], ['writing', 'Archive of Our Own', 'archiveofourown.org', 'https://archiveofourown.org/users/{h}'],
+  ['writing', 'FanFiction.net', 'fanfiction.net', ''], ['writing', 'Goodreads', 'goodreads.com', ''],
+  ['writing', 'Letterboxd', 'letterboxd.com', 'https://letterboxd.com/{h}/'], ['writing', 'MyAnimeList', 'myanimelist.net', 'https://myanimelist.net/profile/{h}'],
+  ['writing', 'IMDb', 'imdb.com', ''],
 ];
+// Sites that never get searched or added, whatever is typed in.
+const BLOCKED = ['onlyfans.com', 'fansly.com', 'manyvids.com', 'loyalfans.com', 'justfor.fans', 'fanvue.com', 'clips4sale.com', 'iwantclips.com', 'pornhub.com', 'xvideos.com', 'xhamster.com', 'xnxx.com', 'redtube.com', 'spankbang.com', 'chaturbate.com', 'stripchat.com', 'camsoda.com', 'myfreecams.com', 'livejasmin.com', 'bongacams.com', 'fetlife.com', 'adultfriendfinder.com', 'tinder.com', 'grindr.com', 'sniffies.com', 'ashleymadison.com', 'whitepages.com', 'truepeoplesearch.com', 'fastpeoplesearch.com', 'spokeo.com', 'beenverified.com', 'familytreenow.com'];
 const COLORS = { YouTube: '#e00', Twitch: '#9146ff', Kick: '#1a8f0f', TikTok: '#111', Instagram: '#d6286e', 'X (Twitter)': '#111', Facebook: '#1877f2', Reddit: '#ff4500', Bluesky: '#1185fe', Threads: '#111', Mastodon: '#6364ff', Pinterest: '#e60023', Tumblr: '#36465d', Snapchat: '#c9a800', GitHub: '#24292f', Spotify: '#1a9e4b', SoundCloud: '#f50', Bandcamp: '#1a8fae', Medium: '#111', Substack: '#ff6719', Steam: '#1b2838', Letterboxd: '#2c3440', IMDb: '#b38600', Vimeo: '#1a9ad6', Rumble: '#5c9e31', 'Apple Music': '#fa243c' };
 const PALETTE = ['#2e6f8e', '#8e3b2e', '#4f6b2a', '#6b3f8e', '#2e8e7a', '#8e6a2e', '#3f4f8e', '#8e2e5e'];
 
@@ -227,7 +240,7 @@ async function del(n, id) {
 /* ---------- which categories and sites are on ---------- */
 const sel = () => D.prefs.find(p => p.id === 'sel') || { id: 'sel', offCats: {}, offSites: {} };
 const allCats = () => [...CATS.map(([id, name]) => ({ id, name })), ...D.cats];
-const allSites = () => [...SITES.map(([cat, name, d]) => ({ id: 'b-' + name.replace(/[^a-z0-9]/gi, ''), cat, name, domains: d.split(' ') })), ...D.sites];
+const allSites = () => [...SITES.map(([cat, name, d, p]) => ({ id: 'b-' + name.replace(/[^a-z0-9]/gi, ''), cat, name, domains: d.split(' '), p })), ...D.sites];
 const catOn = c => !sel().offCats[c.id];
 const siteOn = s => !sel().offSites[s.id] && !sel().offCats[s.cat];
 let prefT;
@@ -253,64 +266,110 @@ function getSample() {
   return sampleP;
 }
 
-function prompt(name, cat, sites) {
-  return `You are the search engine inside a personal app called People Finder. Use web search to find public profiles and public content for this name or handle: ${JSON.stringify(name)}.
+const RULES = `Rules:
+- Only report an account if your search results show it: either a page on that site, or a page about this person (their link-in-bio, own website, Wikipedia, Know Your Meme, a fan wiki, news) that names their username on that site. Never guess a username.
+- If different people share this name, stick to the most notable one, or report each with enough in "who" to tell them apart.
+- Leave out adult or sexual sites and content, dating profiles, people-search or records pages, and any home address, phone number, email address or details about family members, even if you see them.
+- Write in your own words, briefly. Don't copy long passages.`;
 
-Only look on these ${cat.name} sites:
-${sites.map(s => `- ${s.name} (${s.domains.join(', ')})`).join('\n')}
+function findPrompt(name, sites) {
+  return `You are the search engine inside a personal app called People Finder. Find the public accounts of the person or creator called ${JSON.stringify(name)}${/\s/.test(name) ? '' : ' (this looks like a username)'} on these sites:
+${sites.map(s => s.name).join(', ')}.
 
-Rules:
-- Only report pages that came up in your search results, with their real address on one of those sites. Never make up or guess an address.
-- Report public profiles, channels and pages, plus public posts, videos or articles the person published there.
-- Leave out adult or sexual content, dating profiles, people-search or records pages, and any home address, phone number, email address or details about family members, even if you see them.
-- If different people share this name, include the most notable public accounts and use "who" to tell them apart. Only connect an account to this name when the page itself shows that name.
-- Write "who" and "about" briefly in your own words. Don't copy long passages.
-- At most 3 results per site and 10 in total. If nothing turns up, return empty lists.
+How to search:
+- Start with pages that list this person's accounts: their link-in-bio page, their own website, Wikipedia, Know Your Meme, fan wikis, interviews or news articles.
+- Creators often use slightly different usernames on different sites (an extra letter, a dot or underscore, a different word). Use those pages to get the exact username on each site, then search for those usernames too.
+- Also search the name together with the biggest sites, like TikTok, Instagram, YouTube, X and Twitch.
+
+${RULES}
 
 Reply with only this JSON:
-{"results":[{"site":"site name from the list","url":"https://...","title":"name of the profile, channel or page","handle":"@handle, or empty","who":"a few words on who this is, like 'gaming streamer'","stats":"follower or subscriber count if shown, else empty","about":"one or two sentences on what is there","recent":[{"title":"title of a recent post, video or article","url":"https://... or empty"}]}],"altNames":["other names or handles the same person publicly uses, as shown on these pages"]}`;
+{"accounts":[{"site":"site name from the list","handle":"username on that site, without @","url":"the account's address if you saw it, else empty","via":"the page that told you about this account if it was not the site itself, like 'Know Your Meme', else empty"}],"altNames":["other names or usernames this same person publicly uses"]}`;
+}
+
+function detailPrompt(name, cat, sites, known) {
+  return `You are the search engine inside a personal app called People Finder. Use web search to find public accounts and public content for the person or creator called ${JSON.stringify(name)} on these ${cat.name} sites:
+${sites.map(s => `- ${s.name} (${s.domains.join(', ')})`).join('\n')}
+${known.length ? `
+Accounts already found:
+${known.map(k => `- ${k.site}: ${k.handle} ${k.url}`).join('\n')}
+
+For each of these, find out what's there: who it is, follower count, what they post, and recent posts or videos. Pages about this person (Wikipedia, Know Your Meme, news, fan wikis) count as sources too.
+` : ''}
+Also look for other accounts of this person on the sites above. Usernames often differ slightly from site to site.
+
+${RULES}
+- At most 2 results per site and 12 in total. If nothing turns up, return empty lists.
+
+Reply with only this JSON:
+{"results":[{"site":"site name from the list","handle":"username without @","url":"the address if you saw it, else empty","via":"the page that told you about this account if it was not the site itself, else empty","title":"display name of the profile, channel or page","who":"a few words on who this is, like 'fitness creator'","stats":"follower or subscriber count if known, else empty","about":"one or two sentences on what they post there","recent":[{"title":"a recent post or video","url":"its address on that site if you saw it, else empty"}]}],"altNames":["other names or usernames this same person publicly uses"]}`;
 }
 
 let S = null; // the current search
 const str = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+const blocked = h => hostOk(h, BLOCKED);
+const keyOf = u => { const x = new URL(u); return (x.hostname.replace(/^(www|m)\./, '') + x.pathname.replace(/\/+$/, '') + (/youtube|ycombinator/.test(x.hostname) ? x.search : '')).toLowerCase(); };
 
-function clean(out, sites, my) {
-  const seen = new Set(Object.values(my.cats).flatMap(c => c.results.map(r => r.url)));
-  const res = [];
-  for (const r of Array.isArray(out?.results) ? out.results : []) {
-    const u = okUrl(String(r?.url || '')); if (!u) continue;
-    const site = sites.find(s => hostOk(u.hostname.toLowerCase(), s.domains)); if (!site) continue;
-    if (seen.has(u.href)) continue; seen.add(u.href);
-    const recent = (Array.isArray(r.recent) ? r.recent : []).slice(0, 3).map(x => {
-      const ru = okUrl(String(x?.url || ''));
-      return { title: str(x?.title, 140), url: ru && hostOk(ru.hostname.toLowerCase(), site.domains) ? ru.href : '' };
-    }).filter(x => x.title);
-    res.push({ site: site.name, url: u.href, title: str(r.title, 120) || site.name, handle: str(r.handle, 60), who: str(r.who, 80), stats: str(r.stats, 60), about: str(r.about, 360), recent });
+// Turn one answer row into a result, or nothing if it can't be trusted.
+function toItem(r, sites) {
+  const handle = str(r?.handle, 60).replace(/^@/, '');
+  let site = null, url = '';
+  const u = okUrl(String(r?.url || ''));
+  if (u && !blocked(u.hostname.toLowerCase())) { site = sites.find(s => hostOk(u.hostname.toLowerCase(), s.domains)) || null; if (site) url = u.href; }
+  if (!site) { // found on a page about them: build the address from the username
+    const nm = str(r?.site, 40).toLowerCase();
+    site = nm ? sites.find(s => { const n = s.name.toLowerCase(); return n === nm || n.split(' ')[0] === nm.split(' ')[0] || n.includes(nm); }) : null;
+    if (!site?.p || !/^[A-Za-z0-9._-]{1,40}$/.test(handle)) return null;
+    if (site.p.startsWith('https://{h}.') && !/^[A-Za-z0-9-]+$/.test(handle)) return null;
+    const b = okUrl(site.p.replace('{h}', encodeURIComponent(handle)));
+    if (!b || !hostOk(b.hostname.toLowerCase(), site.domains)) return null;
+    url = b.href;
   }
-  for (const a of Array.isArray(out?.altNames) ? out.altNames : []) {
-    const t = str(a, 60);
-    if (t && t.toLowerCase() !== my.name.toLowerCase()) my.alts.add(t);
+  const recent = (Array.isArray(r.recent) ? r.recent : []).slice(0, 3).map(x => {
+    const ru = okUrl(String(x?.url || ''));
+    return { title: str(x?.title, 140), url: ru && hostOk(ru.hostname.toLowerCase(), site.domains) ? ru.href : '' };
+  }).filter(x => x.title);
+  return { site: site.name, cat: site.cat, url, key: keyOf(url), title: str(r.title, 120) || (handle ? '@' + handle : site.name), handle: handle ? '@' + handle : '', who: str(r.who, 80), stats: str(r.stats, 60), about: str(r.about, 360), via: str(r.via, 50), recent };
+}
+
+function addItem(my, it) {
+  const st = my.cats[it.cat]; if (!st) return;
+  const i = st.results.findIndex(x => x.key === it.key);
+  if (i >= 0) {
+    const old = st.results[i], upd = Object.fromEntries(Object.entries(it).filter(([, v]) => Array.isArray(v) ? v.length : v));
+    if (!old.title.startsWith('@') && upd.title?.startsWith('@')) delete upd.title; // keep a real display name
+    st.results[i] = { ...old, ...upd };
+  } else if (!Object.values(my.cats).some(c => c.results.some(x => x.key === it.key))) st.results.push(it);
+}
+function addAlts(my, list) {
+  for (const a of Array.isArray(list) ? list : []) {
+    const t = str(a, 60).replace(/^@/, '');
+    if (t && t.toLowerCase() !== my.name.toLowerCase().replace(/^@/, '')) my.alts.add(t);
   }
-  return res;
+}
+
+// Returns true when the search has to stop.
+function stopFor(my, e) {
+  const c = e?.code;
+  if (c === 'cancelled') return true;
+  if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)) my.msg = 'Searching is turned off for this page. To use it, close People Finder, open it again, and choose Allow when it asks.';
+  else if (c === 'rate_limited') my.msg = e.reason === 'usage_limit' ? "You've reached your Claude usage limit for now. Try again later." : 'Too many searches at once. Wait a minute, then search again.';
+  else if (c === 'session_expired') my.msg = 'Sign in to Claude again, then search.';
+  else return false;
+  my.ctl.abort();
+  return true;
 }
 
 async function runCat(my, id, sample) {
   const st = my.cats[id];
   st.status = 'run'; drawIf('search');
   try {
-    const out = await sample.json(prompt(my.name, st.c, st.sites), { webSearch: true, signal: my.ctl.signal });
-    st.results = clean(out, st.sites, my); st.status = 'done';
-  } catch (e) {
-    const c = e?.code;
-    if (c === 'cancelled') st.status = 'stop';
-    else if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)) {
-      my.msg = "Searching is turned off for this page. To use it, close People Finder, open it again, and choose Allow when it asks."; my.ctl.abort(); st.status = 'stop';
-    } else if (c === 'rate_limited') {
-      my.msg = e.reason === 'usage_limit' ? "You've reached your Claude usage limit for now. Try again later." : 'Too many searches at once. Wait a minute, then search again.'; my.ctl.abort(); st.status = 'stop';
-    } else if (c === 'session_expired') {
-      my.msg = 'Sign in to Claude again, then search.'; my.ctl.abort(); st.status = 'stop';
-    } else st.status = 'err';
-  }
+    const known = st.results.map(r => ({ site: r.site, handle: r.handle, url: r.url }));
+    const out = await sample.json(detailPrompt(my.name, st.c, st.sites, known), { webSearch: true, signal: my.ctl.signal });
+    for (const r of Array.isArray(out?.results) ? out.results : []) { const it = toItem(r, st.sites); if (it) addItem(my, it); }
+    addAlts(my, out?.altNames);
+    st.status = 'done';
+  } catch (e) { st.status = stopFor(my, e) ? 'stop' : 'err'; }
   if (my === S && !my.tab && st.results.length) my.tab = id;
   drawIf('search');
 }
@@ -323,7 +382,7 @@ async function search(raw) {
   const groups = allCats().filter(catOn)
     .map(c => ({ c, sites: allSites().filter(s => s.cat === c.id && siteOn(s)) }))
     .filter(g => g.sites.length);
-  const my = S = { name, ctl: new AbortController(), order: groups.map(g => g.c.id), tab: null, alts: new Set(), msg: '',
+  const my = S = { name, ctl: new AbortController(), phase: 'find', order: groups.map(g => g.c.id), tab: null, alts: new Set(), msg: '',
     cats: Object.fromEntries(groups.map(g => [g.c.id, { c: g.c, sites: g.sites, status: 'wait', results: [] }])) };
   view = 'search'; draw();
   if (!groups.length) { my.msg = 'Every category is turned off. Go to Sites and turn some on.'; return draw(); }
@@ -334,6 +393,18 @@ async function search(raw) {
     for (const k in my.cats) my.cats[k].status = 'stop';
     return draw();
   }
+  // Step 1: find their accounts, including ones only named on pages about them.
+  const sites = groups.flatMap(g => g.sites);
+  try {
+    const out = await sample.json(findPrompt(name, sites), { webSearch: true, signal: my.ctl.signal });
+    for (const a of Array.isArray(out?.accounts) ? out.accounts : []) { const it = toItem(a, sites); if (it) addItem(my, it); }
+    addAlts(my, out?.altNames);
+  } catch (e) { if (stopFor(my, e)) { for (const k in my.cats) my.cats[k].status = 'stop'; return drawIf('search'); } }
+  if (my !== S) return;
+  my.phase = 'details';
+  my.tab ||= my.order.find(id => my.cats[id].results.length) ?? null;
+  drawIf('search');
+  // Step 2: fill in details and look for more, one category at a time (three at once).
   let i = 0;
   const worker = async () => { while (i < my.order.length && !my.ctl.signal.aborted) await runCat(my, my.order[i++], sample); };
   await Promise.all([worker(), worker(), worker()]);
@@ -351,7 +422,7 @@ let downloadsP = null;
 const getDownloads = () => downloadsP ||= Promise.resolve(window.claude?.use?.('downloads')).catch(() => null);
 
 function report(title, groups) {
-  const item = r => `<div class="c"><a href="${esc(r.url)}">${esc(r.title)}</a><div class="m">${esc([r.handle, r.site, r.stats].filter(Boolean).join(' · '))}</div>${r.who ? `<div class="w">${esc(r.who)}</div>` : ''}${r.about ? `<p>${esc(r.about)}</p>` : ''}${r.recent?.length ? `<ul>${r.recent.map(x => `<li>${x.url ? `<a href="${esc(x.url)}">${esc(x.title)}</a>` : esc(x.title)}</li>`).join('')}</ul>` : ''}<div class="u">${esc(r.url)}</div></div>`;
+  const item = r => `<div class="c"><a href="${esc(r.url)}">${esc(r.title)}</a><div class="m">${esc([r.handle, r.site, r.stats].filter(Boolean).join(' · '))}</div>${r.who ? `<div class="w">${esc(r.who)}</div>` : ''}${r.about ? `<p>${esc(r.about)}</p>` : ''}${r.via ? `<div class="m">Found on ${esc(r.via)}</div>` : ''}${r.recent?.length ? `<ul>${r.recent.map(x => `<li>${x.url ? `<a href="${esc(x.url)}">${esc(x.title)}</a>` : esc(x.title)}</li>`).join('')}</ul>` : ''}<div class="u">${esc(r.url)}</div></div>`;
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;color:#121212}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px;border-bottom:2px solid #e3ecf0;padding-bottom:4px}.c{border:1px solid #d6dfe4;border-radius:12px;padding:12px;margin:0 0 10px}.c>a{font-weight:600;font-size:17px;color:#121212}.m,.u{color:#5a6670;font-size:13px;overflow-wrap:anywhere}.w{font-size:13px;font-weight:600;margin-top:6px}p{margin:6px 0 0}ul{margin:8px 0 0;padding-left:18px;font-size:14px}a{color:#2e6f8e}</style></head><body><h1>${esc(title)}</h1><div class="m">Made with People Finder on ${esc(new Date().toLocaleString())}</div>${groups.map(g => `<h2>${esc(g.name)}</h2>${g.items.map(item).join('')}`).join('')}</body></html>`;
 }
 
@@ -396,10 +467,11 @@ function card(r, opt = {}) {
   return `<article class="card">
     <div class="ctop"><span class="badge" style="background:${color(r.site)}" aria-hidden="true">${esc(initials(r.site))}</span>
       <div class="ct"><div class="title">${esc(r.title)}</div>
-      <div class="meta">${esc([r.handle, r.site, r.stats].filter(Boolean).join(' · '))}</div></div>${act}</div>
+      <div class="meta">${esc([r.handle !== r.title && r.handle, r.site, r.stats].filter(Boolean).join(' · '))}</div></div>${act}</div>
     ${r.who ? `<span class="who">${esc(r.who)}</span>` : ''}
     ${r.about ? `<p>${esc(r.about)}</p>` : ''}
     ${r.recent?.length ? `<ul class="recent">${r.recent.map(x => `<li>${esc(x.title)}</li>`).join('')}</ul>` : ''}
+    ${r.via ? `<div class="via">Found on ${esc(r.via)}</div>` : ''}
     <div class="foot"><span>${esc(shortUrl(r.url))}</span><button class="link" data-a="copy" data-v="${esc(r.url)}">Copy link</button></div>
   </article>`;
 }
@@ -425,7 +497,7 @@ function vSearch() {
   const alts = [...S.alts].slice(0, 8);
   if (alts.length) h += `<div class="chips"><span class="mute small" style="align-self:center">Also goes by</span>${alts.map(a => `<button class="chip" data-a="go" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>`;
   if (S.msg) h += `<p class="msg">${esc(S.msg)}</p>`;
-  else if (left) h += `<div class="status"><div class="spin"></div><span style="flex:1">Searching… ${ids.length - left} of ${ids.length} categories done</span><button class="link" data-a="stop">Stop</button></div>`;
+  else if (left) h += `<div class="status"><div class="spin"></div><span style="flex:1">${S.phase === 'find' ? 'Finding their accounts…' : `Getting details… ${ids.length - left} of ${ids.length} categories done`}</span><button class="link" data-a="stop">Stop</button></div>`;
   if (has.length) {
     h += `<div class="tabs" role="tablist">${has.map(id => `<button class="tab" role="tab" aria-selected="${id === S.tab}" data-a="tab" data-v="${esc(id)}">${esc(S.cats[id].c.name)}<b>${S.cats[id].results.length}</b></button>`).join('')}</div>`;
     h += S.cats[S.tab].results.map(r => card(r)).join('');
@@ -538,6 +610,7 @@ document.addEventListener('submit', async e => {
   else if (kind === 'site' && name) {
     const dom = String(d.domain || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[/?#\s]/)[0];
     if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(dom)) return toast('Type the address like example.com');
+    if (blocked(dom)) return toast("That site can't be added.");
     await put('sites', { id: 'u' + newId(), cat: f.dataset.cat, name: str(name, 40), domains: [dom], custom: true });
     toast(`${str(name, 40)} added`);
     draw();
