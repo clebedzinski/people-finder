@@ -19,35 +19,33 @@ button{cursor:pointer}
 a{color:var(--pri)}
 .mute{color:var(--mute)}.small{font-size:13px}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-header .wrap{padding-block:12px}
-.brand{display:flex;align-items:center;gap:8px;font:600 21px/1.1 "Source Serif 4",Georgia,serif;margin-bottom:10px}
-.brand i{width:12px;height:12px;background:var(--acc);display:block}
-#sf{display:flex;gap:8px}
-#q{flex:1;height:48px;border:1px solid transparent;border-radius:12px;background:var(--panel);padding:0 14px;font-size:16px}
+header{background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+#sf{display:flex;gap:8px;align-items:center}
+.mark{width:10px;height:10px;background:var(--acc);flex:none}
+#q{flex:1;height:44px;border:1px solid transparent;border-radius:12px;background:var(--panel);padding:0 12px;font-size:16px}
 #q:focus{border-color:var(--pri);outline:none}
-.pri{height:48px;border:0;border-radius:12px;background:var(--pri);color:var(--onpri);padding:0 18px;font-weight:600}
+.go{width:44px;height:44px;border:0;border-radius:12px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;flex:none}
 </style>
 <header>
   <div class="wrap">
-    <div class="brand"><i></i>People Finder</div>
     <form id="sf" role="search">
-      <input id="q" type="search" enterkeyhint="search" placeholder="Name or @handle" autocomplete="off" aria-label="Name or handle">
-      <button class="pri" type="submit">Search</button>
+      <span class="mark" aria-hidden="true"></span>
+      <input id="q" type="search" enterkeyhint="search" placeholder="Search a name or @handle" autocomplete="off" aria-label="Name or handle">
+      <button class="go" type="submit" aria-label="Search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     </form>
   </div>
 </header>
 
 <style>
-main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-h2{font:600 32px/1.05 "Source Serif 4",Georgia,serif;margin:20px 0 6px}
+main{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+h2{font:600 26px/1.1 "Source Serif 4",Georgia,serif;margin:16px 0 4px}
 .row{display:flex;align-items:center;gap:8px}
 .icon{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:12px;color:var(--mute);flex:none}
 .icon.on{color:var(--gold)}.icon.saved{color:var(--pri)}
@@ -59,20 +57,20 @@ h2{font:600 32px/1.05 "Source Serif 4",Georgia,serif;margin:20px 0 6px}
 .spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
 .link{border:0;background:none;color:var(--pri);font-weight:600;padding:8px 4px;min-height:44px}
-.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 12px;padding:0 16px 2px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -12px 10px;padding:0 12px 2px}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;height:40px;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:0 14px;font-weight:500;font-size:15px}
+.tab{flex:none;height:38px;border:1px solid var(--line);border-radius:19px;background:var(--card);padding:0 13px;font-weight:500;font-size:14px}
 .tab b{font-weight:600;margin-left:6px;color:var(--mute)}
 .tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tab[aria-selected=true] b{color:inherit;opacity:.7}
-.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px;margin-bottom:12px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px;margin-bottom:10px}
 .ctop{display:flex;gap:12px;align-items:flex-start}
-.badge{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px/1 Inter,sans-serif;flex:none;letter-spacing:.02em}
+.badge{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px/1 Inter,sans-serif;flex:none;letter-spacing:.02em}
 .ct{flex:1;padding-top:1px}
-.title{color:var(--ink);font-weight:600;font-size:17px;line-height:1.3;text-decoration:none;overflow-wrap:anywhere}
+.title{color:var(--ink);font-weight:600;font-size:16px;line-height:1.3;text-decoration:none;overflow-wrap:anywhere}
 .meta{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
 .who{display:inline-block;margin-top:10px;background:var(--panel);border-radius:8px;padding:2px 9px;font-size:13px;font-weight:500}
-.card p{margin:8px 0 0;font-size:15px}
+.card p{margin:8px 0 0;font-size:14.5px}
 .recent{list-style:none;margin:10px 0 0;padding:0 0 0 12px;border-left:3px solid var(--panel);display:grid;gap:4px;font-size:14px}
 .foot .link{min-height:36px;padding:4px 0}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
@@ -86,32 +84,36 @@ h2{font:600 32px/1.05 "Source Serif 4",Georgia,serif;margin:20px 0 6px}
 <main class="wrap" id="view" aria-live="polite"></main>
 
 <style>
-.cat{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
-.chead{display:flex;align-items:center;gap:10px}
-.chead b{flex:1}
-.switch{width:52px;height:30px;border-radius:15px;border:0;background:var(--line);position:relative;flex:none}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.list{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.cat+.cat{border-top:1px solid var(--line)}
+.chead{display:flex;align-items:center;gap:6px;padding:0 12px 0 0;min-height:56px}
+.cname{flex:1;display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:10px 12px;font-weight:600;font-size:15px;min-height:56px}
+.cname .mute{font-weight:400;font-size:13px}
+.cname svg{width:18px;height:18px;margin-left:auto;color:var(--mute);transition:transform .15s}
+.cname[aria-expanded=true] svg{transform:rotate(180deg)}
+.cbody{padding:0 12px 12px}
+.switch{width:46px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
 .switch[aria-checked=true]{background:var(--pri)}
-.switch[aria-checked=true]::after{left:25px}
-details summary{cursor:pointer;color:var(--pri);font-size:14px;font-weight:600;padding:8px 0;list-style:none}
-details summary::-webkit-details-marker{display:none}
+.switch[aria-checked=true]::after{left:21px}
 .sc{min-height:34px;border:1px solid var(--panel);background:var(--panel);border-radius:17px;padding:3px 12px;font-size:14px}
 .sc[aria-pressed=false]{background:none;border-color:var(--line);color:var(--mute);text-decoration:line-through}
 .f{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.f input{flex:1 1 150px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.f input{flex:1 1 140px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
 .f button{height:44px;border:0;border-radius:10px;background:var(--pri);color:var(--onpri);padding:0 16px;font-weight:600}
 .x{border:0;background:none;color:var(--mute);min-width:32px;min-height:34px;font-size:15px}
-.frow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
-.frow button.nm{flex:1;text-align:left;border:0;background:none;font-size:17px;font-weight:500;padding:10px 0}
-h3{font-size:15px;margin:24px 0 8px}
+.frow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:2px 0}
+.frow button.nm{flex:1;text-align:left;border:0;background:none;font-size:16px;font-weight:500;padding:10px 0}
+h3{font-size:14px;margin:18px 0 6px}
 </style>
 
 <style>
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-nav button{border:0;background:none;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute)}
+nav button{border:0;background:none;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;color:var(--mute)}
+nav svg.i{width:22px;height:22px}
 nav button[aria-current=page]{color:var(--pri);font-weight:600}
-#toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;font-size:14px;z-index:20;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;font-size:14px;z-index:20;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 </style>
 <nav aria-label="Sections">
@@ -479,7 +481,7 @@ function card(r, opt = {}) {
 function vHome() {
   const cats = allCats().filter(c => catOn(c) && allSites().some(s => s.cat === c.id && siteOn(s)));
   const n = allSites().filter(s => siteOn(s) && allCats().some(c => c.id === s.cat)).length;
-  let h = `<h2>Who are you looking for?</h2><p class="mute">Type a name or @handle above. People Finder searches ${n} sites in ${cats.length} categories and shows what it finds right here.</p>`;
+  let h = `<h2>People Finder</h2><p class="mute">Type a name or @handle above. People Finder searches ${n} sites in ${cats.length} categories and shows what it finds right here.</p>`;
   if (D.favs.length) h += `<h3>Favorites</h3><div class="chips">${D.favs.slice(0, 12).map(f => `<button class="chip" data-a="go" data-v="${esc(f.name)}">★ ${esc(f.name)}</button>`).join('')}</div>`;
   if (store.err) h += `<p class="msg">${esc(store.err)}</p>`;
   h += `<p class="mute small" style="margin-top:28px">Each search uses some of your Claude usage. A search takes a minute or two.</p>`;
@@ -526,25 +528,27 @@ function vFavs() {
   return h + `<div style="margin-top:12px">${D.favs.map(f => `<div class="frow"><span style="color:var(--gold)">★</span><button class="nm" data-a="go" data-v="${esc(f.name)}">${esc(f.name)}</button><button class="x" data-a="unfav" data-v="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('')}</div>`;
 }
 
+const openCats = new Set();
 function vSites() {
   if (!store.ready) return `<h2>Sites</h2><div class="status"><div class="spin"></div>Loading…</div>`;
   const s = sel();
-  let h = `<h2>Sites</h2><p class="mute">Choose what gets searched. Your own categories and sites go here too.</p>`;
-  h += `<h3>Templates</h3><div class="chips"><button class="chip" data-a="tpl" data-v="all">Everything</button>${D.tpls.map(t => `<span class="row" style="gap:0"><button class="chip" data-a="tpl" data-v="${esc(t.id)}">${esc(t.name)}</button><button class="x" data-a="deltpl" data-v="${esc(t.id)}" aria-label="Delete template ${esc(t.name)}">✕</button></span>`).join('')}</div>
-    <form class="f" data-form="tpl"><input id="tplname" name="name" placeholder="Name for what's turned on now" maxlength="40" required><button>Save template</button></form>`;
-  h += `<h3>Categories</h3>`;
+  let h = `<h2>Sites</h2><p class="mute small" style="margin:0">Choose what gets searched. Tap a category to see or add sites.</p>`;
+  h += `<h3>Templates</h3><div class="chips" style="margin:0"><button class="chip" data-a="tpl" data-v="all">Everything</button>${D.tpls.map(t => `<span class="row" style="gap:0"><button class="chip" data-a="tpl" data-v="${esc(t.id)}">${esc(t.name)}</button><button class="x" data-a="deltpl" data-v="${esc(t.id)}" aria-label="Delete template ${esc(t.name)}">✕</button></span>`).join('')}</div>
+    <form class="f" data-form="tpl"><input id="tplname" name="name" placeholder="Name what's turned on now" maxlength="40" required><button>Save</button></form>`;
+  h += `<h3>Categories</h3><div class="list">`;
   for (const c of allCats()) {
-    const ss = allSites().filter(x => x.cat === c.id), on = !s.offCats[c.id];
+    const ss = allSites().filter(x => x.cat === c.id), on = !s.offCats[c.id], open = openCats.has(c.id);
     const nOn = ss.filter(x => !s.offSites[x.id]).length;
-    h += `<div class="cat"><div class="chead"><b>${esc(c.name)}</b><span class="mute small">${nOn} of ${ss.length}</span>
-      <button class="switch" role="switch" aria-checked="${on}" aria-label="Search ${esc(c.name)}" data-a="cat" data-v="${esc(c.id)}"></button></div>
-      <details><summary>Show sites</summary>
-      <div class="chips">${ss.map(x => `<span class="row" style="gap:0"><button class="sc" aria-pressed="${!s.offSites[x.id]}" data-a="site" data-v="${esc(x.id)}">${esc(x.name)}</button>${x.custom ? `<button class="x" data-a="delsite" data-v="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>` : ''}</span>`).join('') || '<span class="mute small">No sites yet</span>'}</div>
-      <form class="f" data-form="site" data-cat="${esc(c.id)}"><input id="sn-${esc(c.id)}" name="name" placeholder="Site name" maxlength="40" required><input id="sd-${esc(c.id)}" name="domain" placeholder="Address, like example.com" required><button>Add site</button></form>
-      ${c.custom ? `<button class="link" data-a="delcat" data-v="${esc(c.id)}">Remove this category</button>` : ''}
-      </details></div>`;
+    h += `<div class="cat"><div class="chead">
+      <button class="cname" data-a="exp" data-v="${esc(c.id)}" aria-expanded="${open}">${esc(c.name)}<span class="mute">${nOn} of ${ss.length}</span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="switch" role="switch" aria-checked="${on}" aria-label="Search ${esc(c.name)}" data-a="cat" data-v="${esc(c.id)}"></button></div>`;
+    if (open) h += `<div class="cbody">
+      <div class="chips" style="margin-top:0">${ss.map(x => `<span class="row" style="gap:0"><button class="sc" aria-pressed="${!s.offSites[x.id]}" data-a="site" data-v="${esc(x.id)}">${esc(x.name)}</button>${x.custom ? `<button class="x" data-a="delsite" data-v="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>` : ''}</span>`).join('') || '<span class="mute small">No sites yet</span>'}</div>
+      <form class="f" data-form="site" data-cat="${esc(c.id)}"><input id="sn-${esc(c.id)}" name="name" placeholder="Site name" maxlength="40" required><input id="sd-${esc(c.id)}" name="domain" placeholder="example.com" required><button>Add site</button></form>
+      ${c.custom ? `<button class="link" data-a="delcat" data-v="${esc(c.id)}">Remove this category</button>` : ''}</div>`;
+    h += `</div>`;
   }
-  h += `<h3>Add a category</h3><form class="f" data-form="cat"><input id="catname" name="name" placeholder="Category name" maxlength="40" required><button>Add</button></form>`;
+  h += `</div><h3>Add a category</h3><form class="f" data-form="cat"><input id="catname" name="name" placeholder="Category name" maxlength="40" required><button>Add</button></form>`;
   if (store.err) h += `<p class="msg">${esc(store.err)}</p>`;
   return h;
 }
@@ -564,6 +568,7 @@ document.addEventListener('click', async e => {
   if (a === 'view') { view = v; draw(); scrollTo(0, 0); }
   else if (a === 'go') search(v);
   else if (a === 'tab') { S.tab = v; draw(); }
+  else if (a === 'exp') { if (openCats.has(v)) openCats.delete(v); else openCats.add(v); draw(); }
   else if (a === 'stop') { S?.ctl.abort(); }
   else if (a === 'retry') retry(v);
   else if (a === 'dl') download(v);
@@ -605,7 +610,7 @@ document.addEventListener('submit', async e => {
   const d = Object.fromEntries(new FormData(f)), name = str(d.name, 80);
   const kind = f.dataset.form;
   if (kind === 'fav' && name) { if (!isFav(name)) await put('favs', { id: newId(), name, at: Date.now() }); }
-  else if (kind === 'cat' && name) { await put('cats', { id: 'c' + newId(), name: str(name, 40), custom: true }); toast('Category added. Add sites to it below.'); }
+  else if (kind === 'cat' && name) { const id = 'c' + newId(); await put('cats', { id, name: str(name, 40), custom: true }); openCats.add(id); toast('Category added. Add sites to it above.'); }
   else if (kind === 'tpl' && name) { const s = sel(); await put('tpls', { id: newId(), name: str(name, 40), offCats: { ...s.offCats }, offSites: { ...s.offSites } }); toast('Template saved'); }
   else if (kind === 'site' && name) {
     const dom = String(d.domain || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[/?#\s]/)[0];
@@ -613,8 +618,7 @@ document.addEventListener('submit', async e => {
     if (blocked(dom)) return toast("That site can't be added.");
     await put('sites', { id: 'u' + newId(), cat: f.dataset.cat, name: str(name, 40), domains: [dom], custom: true });
     toast(`${str(name, 40)} added`);
-    draw();
-    const det = document.querySelector(`#sn-${CSS.escape(f.dataset.cat)}`)?.closest('details'); if (det) det.open = true;
+    openCats.add(f.dataset.cat); draw();
     return;
   } else return;
   draw();
