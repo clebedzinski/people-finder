@@ -2,7 +2,11 @@
 
 A personal tool for finding public creator, gaming, coding, music and writing profiles by name or handle.
 
-## Phone version (recommended)
+## Standalone web app (docs folder)
+
+`docs/` is a full-screen web app that runs on its own (GitHub Pages), with no Claude needed. It searches Google results through Serper.dev using a free key the user pastes into Settings (2,500 free searches, no card). Everything is stored in the browser. It can be added to the home screen as an app.
+
+## Phone version inside Claude
 
 `app/index.html` is the version that runs inside the Claude app. It searches the web for each category, shows what it finds as cards in tabs (only categories with results get a tab), and keeps saved finds, favorites, custom categories, custom sites and templates in your Claude account. Results can be downloaded as a page.
 

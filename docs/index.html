@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>People Finder</title>
+<meta name="description" content="Search a name or @handle and see public profiles on social, video, gaming, tech, music and writing sites, sorted into tabs.">
+<meta name="theme-color" content="#2e6f8e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--panel:light-dark(#e3ecf0,#1a2a33);--card:light-dark(#fff,#142128);--ink:light-dark(#121212,#e8eef1);--mute:light-dark(#5a6670,#93a4ae);--line:light-dark(#d6dfe4,#283a45);--pri:light-dark(#2e6f8e,#72b6d6);--onpri:light-dark(#fff,#0a1418);--acc:light-dark(#e3120b,#ff5d52);--gold:light-dark(#c98a00,#f2bd3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+a{color:var(--pri)}
+.mute{color:var(--mute)}.small{font-size:13px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+#sf{display:flex;gap:8px;align-items:center}
+.mark{width:10px;height:10px;background:var(--acc);flex:none}
+#q{flex:1;height:44px;border:1px solid transparent;border-radius:12px;background:var(--panel);padding:0 12px;font-size:16px}
+#q:focus{border-color:var(--pri);outline:none}
+.go{width:44px;height:44px;border:0;border-radius:12px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;flex:none}
+.msg ol li{margin:4px 0}
+</style>
+<header>
+  <div class="wrap">
+    <form id="sf" role="search">
+      <span class="mark" aria-hidden="true"></span>
+      <input id="q" type="search" enterkeyhint="search" placeholder="Search a name or @handle" autocomplete="off" aria-label="Name or handle">
+      <button class="go" type="submit" aria-label="Search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+    </form>
+  </div>
+</header>
+
+<style>
+#view{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+h2{font:600 26px/1.1 "Source Serif 4",Georgia,serif;margin:16px 0 4px}
+.row{display:flex;align-items:center;gap:8px}
+.icon{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:12px;color:var(--mute);flex:none}
+.icon.on{color:var(--gold)}.icon.saved{color:var(--pri)}
+.icon.on svg,.icon.saved svg{fill:currentColor}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:36px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:4px 13px;font-size:14px}
+.msg{background:var(--panel);border-radius:12px;padding:12px 14px;margin:12px 0}
+.status{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:14px;color:var(--mute)}
+.spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.link{border:0;background:none;color:var(--pri);font-weight:600;padding:8px 4px;min-height:44px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -12px 10px;padding:0 12px 2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;height:38px;border:1px solid var(--line);border-radius:19px;background:var(--card);padding:0 13px;font-weight:500;font-size:14px}
+.tab b{font-weight:600;margin-left:6px;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-selected=true] b{color:inherit;opacity:.7}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px;margin-bottom:10px}
+.ctop{display:flex;gap:12px;align-items:flex-start}
+.badge{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px/1 Inter,sans-serif;flex:none;letter-spacing:.02em}
+.ct{flex:1;padding-top:1px}
+.title{color:var(--ink);font-weight:600;font-size:16px;line-height:1.3;text-decoration:none;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.who{display:inline-block;margin-top:10px;background:var(--panel);border-radius:8px;padding:2px 9px;font-size:13px;font-weight:500}
+.card p{margin:8px 0 0;font-size:14.5px}
+.recent{list-style:none;margin:10px 0 0;padding:0 0 0 12px;border-left:3px solid var(--panel);display:grid;gap:4px;font-size:14px}
+.foot .link{min-height:36px;padding:4px 0}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+.foot span{overflow-wrap:anywhere}
+.via{font-size:13px;color:var(--mute);margin-top:8px}
+.empty{text-align:center;color:var(--mute);padding:36px 12px}
+.dl{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:12px;height:44px;padding:0 14px;font-weight:600;font-size:15px}
+.dl svg{width:20px;height:20px;flex:none}
+.group{font:600 13px/1.2 Inter,sans-serif;color:var(--mute);margin:22px 0 8px}
+</style><main class="wrap" id="view" aria-live="polite"></main>
+
+<style>
+.list{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.cat+.cat{border-top:1px solid var(--line)}
+.chead{display:flex;align-items:center;gap:6px;padding:0 12px 0 0;min-height:56px}
+.cname{flex:1;display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:10px 12px;font-weight:600;font-size:15px;min-height:56px}
+.cname .mute{font-weight:400;font-size:13px}
+.cname svg{width:18px;height:18px;margin-left:auto;color:var(--mute);transition:transform .15s}
+.cname[aria-expanded=true] svg{transform:rotate(180deg)}
+.cbody{padding:0 12px 12px}
+.switch{width:46px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked=true]{background:var(--pri)}
+.switch[aria-checked=true]::after{left:21px}
+.sc{min-height:34px;border:1px solid var(--panel);background:var(--panel);border-radius:17px;padding:3px 12px;font-size:14px}
+.sc[aria-pressed=false]{background:none;border-color:var(--line);color:var(--mute);text-decoration:line-through}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.f input{flex:1 1 140px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.f button{height:44px;border:0;border-radius:10px;background:var(--pri);color:var(--onpri);padding:0 16px;font-weight:600}
+.x{border:0;background:none;color:var(--mute);min-width:32px;min-height:34px;font-size:15px}
+.frow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:2px 0}
+.frow button.nm{flex:1;text-align:left;border:0;background:none;font-size:16px;font-weight:500;padding:10px 0}
+h3{font-size:14px;margin:18px 0 6px}
+</style>
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{border:0;background:none;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;color:var(--mute)}
+nav svg.i{width:22px;height:22px}
+nav button[aria-current=page]{color:var(--pri);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;font-size:14px;z-index:20;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+body.typing nav{display:none}
+</style><nav aria-label="Sections">
+  <div class="wrap">
+    <button data-a="view" data-v="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search</button>
+    <button data-a="view" data-v="saved"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
+    <button data-a="view" data-v="favs"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Favorites</button>
+    <button data-a="view" data-v="settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button>
+  </div>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const CATS = [['social', 'Social media'], ['video', 'Video & live'], ['gaming', 'Gaming'], ['tech', 'Tech & creative'], ['music', 'Music'], ['writing', 'Writing & media']];
+const SITES = [
+  ['social', 'Facebook', 'facebook.com', 'https://www.facebook.com/{h}'], ['social', 'Instagram', 'instagram.com', 'https://www.instagram.com/{h}/'],
+  ['social', 'X (Twitter)', 'x.com twitter.com', 'https://x.com/{h}'], ['social', 'TikTok', 'tiktok.com', 'https://www.tiktok.com/@{h}'],
+  ['social', 'Snapchat', 'snapchat.com', 'https://www.snapchat.com/add/{h}'], ['social', 'Threads', 'threads.net threads.com', 'https://www.threads.net/@{h}'],
+  ['social', 'Bluesky', 'bsky.app', 'https://bsky.app/profile/{h}'], ['social', 'Mastodon', 'mastodon.social mastodon.online mstdn.social mas.to', ''],
+  ['social', 'Pinterest', 'pinterest.com', 'https://www.pinterest.com/{h}/'], ['social', 'Tumblr', 'tumblr.com', 'https://{h}.tumblr.com'],
+  ['social', 'Reddit', 'reddit.com', 'https://www.reddit.com/user/{h}'], ['social', 'Quora', 'quora.com', ''],
+  ['social', 'Lemon8', 'lemon8-app.com', 'https://www.lemon8-app.com/@{h}'], ['social', 'VSCO', 'vsco.co', 'https://vsco.co/{h}'],
+  ['social', 'Truth Social', 'truthsocial.com', 'https://truthsocial.com/@{h}'], ['social', 'Gab', 'gab.com', 'https://gab.com/{h}'],
+  ['social', 'MeWe', 'mewe.com', ''], ['social', 'VK', 'vk.com', 'https://vk.com/{h}'], ['social', 'Weibo', 'weibo.com', ''],
+  ['video', 'YouTube', 'youtube.com youtu.be', 'https://www.youtube.com/@{h}'], ['video', 'Twitch', 'twitch.tv', 'https://www.twitch.tv/{h}'],
+  ['video', 'Kick', 'kick.com', 'https://kick.com/{h}'], ['video', 'Rumble', 'rumble.com', 'https://rumble.com/c/{h}'],
+  ['video', 'Vimeo', 'vimeo.com', 'https://vimeo.com/{h}'], ['video', 'Dailymotion', 'dailymotion.com', 'https://www.dailymotion.com/{h}'],
+  ['video', 'Bigo Live', 'bigo.tv', ''], ['video', 'LiveMe', 'liveme.com', ''], ['video', 'YouNow', 'younow.com', 'https://www.younow.com/{h}'],
+  ['video', 'Trovo', 'trovo.live', 'https://trovo.live/s/{h}'], ['video', 'Clapper', 'clapperapp.com', ''], ['video', 'Triller', 'triller.co', 'https://triller.co/@{h}'],
+  ['gaming', 'Steam', 'steamcommunity.com', 'https://steamcommunity.com/id/{h}'], ['gaming', 'Xbox', 'xbox.com', ''],
+  ['gaming', 'PlayStation', 'psnprofiles.com playstation.com', 'https://psnprofiles.com/{h}'], ['gaming', 'Roblox', 'roblox.com', ''],
+  ['gaming', 'Minecraft (NameMC)', 'namemc.com', 'https://namemc.com/profile/{h}'], ['gaming', 'Epic Games', 'epicgames.com', ''],
+  ['gaming', 'itch.io', 'itch.io', 'https://{h}.itch.io'], ['gaming', 'Chess.com', 'chess.com', 'https://www.chess.com/member/{h}'],
+  ['gaming', 'Lichess', 'lichess.org', 'https://lichess.org/@/{h}'], ['gaming', 'Speedrun.com', 'speedrun.com', 'https://www.speedrun.com/users/{h}'],
+  ['gaming', 'osu!', 'osu.ppy.sh', 'https://osu.ppy.sh/users/{h}'], ['gaming', 'Faceit', 'faceit.com', 'https://www.faceit.com/en/players/{h}'],
+  ['gaming', 'VRChat', 'vrchat.com', ''], ['gaming', 'Second Life', 'secondlife.com', ''],
+  ['tech', 'GitHub', 'github.com', 'https://github.com/{h}'], ['tech', 'GitLab', 'gitlab.com', 'https://gitlab.com/{h}'],
+  ['tech', 'Stack Overflow', 'stackoverflow.com', ''], ['tech', 'Hacker News', 'news.ycombinator.com', 'https://news.ycombinator.com/user?id={h}'],
+  ['tech', 'Dev.to', 'dev.to', 'https://dev.to/{h}'], ['tech', 'Kaggle', 'kaggle.com', 'https://www.kaggle.com/{h}'],
+  ['tech', 'Hugging Face', 'huggingface.co', 'https://huggingface.co/{h}'], ['tech', 'Replit', 'replit.com', 'https://replit.com/@{h}'],
+  ['tech', 'CodePen', 'codepen.io', 'https://codepen.io/{h}'], ['tech', 'Behance', 'behance.net', 'https://www.behance.net/{h}'],
+  ['tech', 'Dribbble', 'dribbble.com', 'https://dribbble.com/{h}'], ['tech', 'DeviantArt', 'deviantart.com', 'https://www.deviantart.com/{h}'],
+  ['tech', 'ArtStation', 'artstation.com', 'https://www.artstation.com/{h}'], ['tech', 'Figma', 'figma.com', ''],
+  ['tech', 'Flickr', 'flickr.com', 'https://www.flickr.com/people/{h}'], ['tech', '500px', '500px.com', 'https://500px.com/p/{h}'],
+  ['tech', 'Unsplash', 'unsplash.com', 'https://unsplash.com/@{h}'], ['tech', 'Pixiv', 'pixiv.net', ''], ['tech', 'Newgrounds', 'newgrounds.com', 'https://{h}.newgrounds.com'],
+  ['music', 'Spotify', 'spotify.com', ''], ['music', 'SoundCloud', 'soundcloud.com', 'https://soundcloud.com/{h}'],
+  ['music', 'Bandcamp', 'bandcamp.com', 'https://{h}.bandcamp.com'], ['music', 'Apple Music', 'music.apple.com', ''],
+  ['music', 'Last.fm', 'last.fm', 'https://www.last.fm/user/{h}'], ['music', 'Mixcloud', 'mixcloud.com', 'https://www.mixcloud.com/{h}/'],
+  ['music', 'Audiomack', 'audiomack.com', 'https://audiomack.com/{h}'], ['music', 'Genius', 'genius.com', ''], ['music', 'Discogs', 'discogs.com', ''],
+  ['music', 'Smule', 'smule.com', 'https://www.smule.com/{h}'], ['music', 'Clubhouse', 'clubhouse.com', 'https://www.clubhouse.com/@{h}'],
+  ['writing', 'Medium', 'medium.com', 'https://medium.com/@{h}'], ['writing', 'Substack', 'substack.com', 'https://{h}.substack.com'],
+  ['writing', 'WordPress', 'wordpress.com', ''], ['writing', 'Blogger', 'blogspot.com blogger.com', ''], ['writing', 'Ghost', 'ghost.io', ''],
+  ['writing', 'Wattpad', 'wattpad.com', 'https://www.wattpad.com/user/{h}'], ['writing', 'Archive of Our Own', 'archiveofourown.org', 'https://archiveofourown.org/users/{h}'],
+  ['writing', 'FanFiction.net', 'fanfiction.net', ''], ['writing', 'Goodreads', 'goodreads.com', ''],
+  ['writing', 'Letterboxd', 'letterboxd.com', 'https://letterboxd.com/{h}/'], ['writing', 'MyAnimeList', 'myanimelist.net', 'https://myanimelist.net/profile/{h}'],
+  ['writing', 'IMDb', 'imdb.com', ''],
+];
+// Sites that never get searched or added, whatever is typed in.
+const BLOCKED = ['onlyfans.com', 'fansly.com', 'manyvids.com', 'loyalfans.com', 'justfor.fans', 'fanvue.com', 'clips4sale.com', 'iwantclips.com', 'pornhub.com', 'xvideos.com', 'xhamster.com', 'xnxx.com', 'redtube.com', 'spankbang.com', 'chaturbate.com', 'stripchat.com', 'camsoda.com', 'myfreecams.com', 'livejasmin.com', 'bongacams.com', 'fetlife.com', 'adultfriendfinder.com', 'tinder.com', 'grindr.com', 'sniffies.com', 'ashleymadison.com', 'whitepages.com', 'truepeoplesearch.com', 'fastpeoplesearch.com', 'spokeo.com', 'beenverified.com', 'familytreenow.com'];
+const COLORS = { YouTube: '#e00', Twitch: '#9146ff', Kick: '#1a8f0f', TikTok: '#111', Instagram: '#d6286e', 'X (Twitter)': '#111', Facebook: '#1877f2', Reddit: '#ff4500', Bluesky: '#1185fe', Threads: '#111', Mastodon: '#6364ff', Pinterest: '#e60023', Tumblr: '#36465d', Snapchat: '#c9a800', GitHub: '#24292f', Spotify: '#1a9e4b', SoundCloud: '#f50', Bandcamp: '#1a8fae', Medium: '#111', Substack: '#ff6719', Steam: '#1b2838', Letterboxd: '#2c3440', IMDb: '#b38600', Vimeo: '#1a9ad6', Rumble: '#5c9e31', 'Apple Music': '#fa243c' };
+const PALETTE = ['#2e6f8e', '#8e3b2e', '#4f6b2a', '#6b3f8e', '#2e8e7a', '#8e6a2e', '#3f4f8e', '#8e2e5e'];
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const okUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' ? x : null; } catch { return null; } };
+const hostOk = (h, ds) => ds.some(d => h === d || h.endsWith('.' + d));
+const blocked = h => hostOk(h, BLOCKED);
+const str = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+const color = n => COLORS[n] || PALETTE[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
+const BADGE = { 'X (Twitter)': 'X', 'Last.fm': 'LF', 'osu!': 'O', '500px': '5' };
+const initials = n => BADGE[n] || n.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || n.slice(0, 2).toUpperCase();
+const ICON = {
+  star: '<svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  mark: '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+  down: '<svg class="i" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>',
+};
+let toastT;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3400); }
+
+/* ---------- storage: this browser only ---------- */
+const LS = 'people-finder-web-v1';
+const blank = () => ({ key: '', used: 0, saved: [], favs: [], cats: [], sites: [], tpls: [], offCats: {}, offSites: {} });
+let D = (() => { try { return { ...blank(), ...JSON.parse(localStorage.getItem(LS) || '{}') }; } catch { return blank(); } })();
+const persist = () => { try { localStorage.setItem(LS, JSON.stringify(D)); } catch { toast("Couldn't save on this phone. Is storage full?"); } };
+
+const allCats = () => [...CATS.map(([id, name]) => ({ id, name })), ...D.cats];
+const allSites = () => [...SITES.map(([cat, name, d, p]) => ({ id: 'b-' + name.replace(/[^a-z0-9]/gi, ''), cat, name, domains: d.split(' '), p })), ...D.sites];
+const catOn = c => !D.offCats[c.id];
+const siteOn = s => !D.offSites[s.id] && !D.offCats[s.cat];
+const isFav = n => D.favs.some(f => f.name.toLowerCase() === n.toLowerCase());
+
+/* ---------- Serper (Google results) ---------- */
+async function serper(q, signal) {
+  let r;
+  try {
+    r = await fetch('https://google.serper.dev/search', { method: 'POST', signal, headers: { 'X-API-KEY': D.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ q, num: 10 }) });
+  } catch (e) {
+    if (e.name === 'AbortError') throw { code: 'cancelled' };
+    throw { code: 'network' };
+  }
+  D.used++; persist();
+  let body = null; try { body = await r.json(); } catch {}
+  if (r.ok) return body || {};
+  const msg = String(body?.message || '');
+  if (/credit/i.test(msg)) throw { code: 'credits' };
+  if (r.status === 401 || r.status === 403) throw { code: 'key' };
+  if (r.status === 429) throw { code: 'busy' };
+  throw { code: 'other' };
+}
+const ERR = {
+  network: "Couldn't reach the search service. Check your internet and try again.",
+  key: "Your search key isn't working. Go to Settings and paste it again.",
+  credits: 'Your free searches have run out. Serper can add more for a fee, or try again later if you top up.',
+  busy: 'Too many searches at once. Wait a minute and try again.',
+  other: 'The search service had a problem. Try again in a minute.',
+};
+
+/* ---------- reading search results ---------- */
+const RESERVED = new Set('watch search explore p reel reels status hashtag tag tags video videos channel c user users results shorts i home about login signup discover music tv stories events groups pages topics trending directory settings help privacy terms share intent embed playlist feed live clips r u posts collections sets tracks albums artist album track people profile en'.split(' '));
+
+// Work out the username from an address, using the site's profile address pattern.
+function handleFrom(u, site) {
+  if (!site.p) return null;
+  if (site.p.startsWith('https://{h}.')) {
+    const base = site.p.slice('https://{h}.'.length).replace(/\/.*$/, ''), host = u.hostname.toLowerCase();
+    if (!host.endsWith('.' + base)) return null;
+    const sub = host.slice(0, -base.length - 1).replace(/^www\./, '');
+    return sub && !sub.includes('.') && sub !== 'www' ? { h: sub, profile: u.pathname.replace(/\/+$/, '') === '' } : null;
+  }
+  const tp = new URL(site.p.replace('{h}', 'HANDLEX'));
+  if (tp.search) { const k = [...tp.searchParams].find(([, v]) => v === 'HANDLEX')?.[0]; const v = k && u.searchParams.get(k); return v ? { h: v, profile: true } : null; }
+  const pre = tp.pathname.split('HANDLEX')[0];
+  let path; try { path = decodeURIComponent(u.pathname); } catch { return null; }
+  if (!path.startsWith(pre)) return null;
+  const rest = path.slice(pre.length), h = rest.split('/')[0];
+  if (!/^[A-Za-z0-9._-]{1,40}$/.test(h) || RESERVED.has(h.toLowerCase())) return null;
+  return { h, profile: rest.slice(h.length).replace(/\/+$/, '') === '' };
+}
+const profileUrl = (site, h) => { if (!site.p) return ''; if (site.p.startsWith('https://{h}.') && !/^[A-Za-z0-9-]+$/.test(h)) return ''; return okUrl(site.p.replace('{h}', encodeURIComponent(h)))?.href || ''; };
+function parseTitle(t) {
+  t = str(t, 200);
+  const m = t.match(/\(@([A-Za-z0-9._-]{1,40})\)/);
+  let name = m ? t.slice(0, m.index) : t.split(/\s[|•·–—-]\s|\s\/\s/).slice(0, -1).join(' - ') || t;
+  name = name.replace(/\s+(on|from)\s+(TikTok|Instagram|X|Twitter|YouTube|Twitch|Facebook|Threads|Reddit).*$/i, '').replace(/[\s|•·–—-]+$/, '').trim();
+  return { handle: m ? m[1] : '', name: str(name, 80) };
+}
+const postTitle = t => { t = str(t, 200); const m = t.match(/\son\s(?:X|Twitter|TikTok|Instagram|Threads|Facebook)\s*:\s*(.+)$/i); if (m) t = m[1]; return str(t.split(/\s[|•]\s|\s-\sYouTube$|\s\/\sX$/)[0].replace(/^["“]+|["”]+$/g, ''), 120); };
+function stats(text) {
+  const out = [], re = /(\d[\d.,]*\s?[KMB]?)\+?\s+(followers|subscribers|likes|members|monthly listeners)\b/gi;
+  let m; while ((m = re.exec(text)) && out.length < 2) { const s = `${m[1].replace(/\s/g, '')} ${m[2].toLowerCase()}`; if (!out.some(o => o.endsWith(m[2].toLowerCase()))) out.push(s); }
+  return out.join(' · ');
+}
+const keyOf = u => (u.hostname.replace(/^(www|m)\./, '') + u.pathname.replace(/\/+$/, '') + (/youtube|ycombinator/.test(u.hostname) ? u.search : '')).toLowerCase();
+
+function addHit(my, site, r) {
+  const u = okUrl(r.link); if (!u) return;
+  const hf = handleFrom(u, site), pt = parseTitle(r.title);
+  const h = hf?.h || (site.p ? pt.handle : '');
+  const key = h ? site.id + ':' + h.toLowerCase() : 'u:' + keyOf(u);
+  let c = my.cards.get(key);
+  if (!c) { c = { key, site: site.name, cat: site.cat, url: (h && profileUrl(site, h)) || u.href, handle: h ? '@' + h : '', title: '', about: '', snip: '', stats: '', recent: [] }; my.cards.set(key, c); }
+  const snippet = str(r.snippet, 400), st = stats(`${r.title} ${snippet}`);
+  if (hf ? hf.profile : true) {
+    if (!c.title && pt.name && pt.name.toLowerCase() !== site.name.toLowerCase()) c.title = pt.name;
+    if (!c.about) c.about = snippet;
+  } else {
+    const t = postTitle(r.title);
+    if (t && c.recent.length < 4 && !c.recent.includes(t)) c.recent.push(t);
+    if (!c.snip) c.snip = snippet;
+  }
+  if (!c.stats && st) c.stats = st;
+}
+function noteNames(my, r) {
+  const text = `${r.title || ''} ${r.snippet || ''}`, q = my.name.toLowerCase().replace(/^@/, '');
+  for (const m of text.matchAll(/(?<![\w.@])@([A-Za-z0-9._]{3,30})/g)) {
+    const h = m[1].replace(/\.$/, ''); if (h.toLowerCase() === q) continue;
+    if (h.toLowerCase().includes(q) || q.includes(h.toLowerCase())) my.handles.set(h, (my.handles.get(h) || 0) + 2);
+    else my.handles.set(h, (my.handles.get(h) || 0) + 1);
+  }
+}
+
+/* ---------- running a search ---------- */
+let S = null;
+const BIG = ['TikTok', 'Instagram', 'X (Twitter)', 'YouTube', 'Twitch', 'Facebook', 'Threads', 'Kick', 'Snapchat', 'Reddit', 'SoundCloud', 'GitHub'];
+
+function queriesFor(name, sites) {
+  const terms = sites.flatMap(s => s.domains.map(d => `site:${d}`)), out = [];
+  for (let i = 0; i < terms.length; i += 12) out.push(`"${name}" (${terms.slice(i, i + 12).join(' OR ')})`);
+  return out;
+}
+
+async function search(raw) {
+  const name = String(raw || '').replace(/["]/g, '').replace(/\s+/g, ' ').trim().replace(/^@/, '').slice(0, 80);
+  if (!name) return;
+  S?.ctl.abort();
+  $('#q').value = name; $('#q').blur();
+  if (!D.key) { view = 'settings'; draw(); return toast('Add your free search key first.'); }
+  const sites = allSites().filter(s => siteOn(s) && allCats().some(c => c.id === s.cat && catOn(c)) && !s.domains.some(blocked));
+  const my = S = { name, ctl: new AbortController(), cards: new Map(), handles: new Map(), kg: null, done: 0, total: 0, busy: true, msg: '', tab: null };
+  view = 'search'; draw();
+  if (!sites.length) { my.busy = false; my.msg = 'Every site is turned off. Go to Settings and turn some on.'; return draw(); }
+  const jobs = [{ q: `"${name}"`, general: true }];
+  for (const c of allCats()) { const ss = sites.filter(s => s.cat === c.id); for (const q of queriesFor(name, ss)) jobs.push({ q }); }
+  my.total = jobs.length;
+  const run = async job => {
+    const res = await serper(job.q, my.ctl.signal);
+    if (job.general && res.knowledgeGraph) my.kg = { title: str(res.knowledgeGraph.title, 80), type: str(res.knowledgeGraph.type, 60), about: str(res.knowledgeGraph.description, 260) };
+    for (const r of Array.isArray(res.organic) ? res.organic : []) {
+      noteNames(my, r);
+      const u = okUrl(String(r.link || '')); if (!u || blocked(u.hostname.toLowerCase())) continue;
+      const site = sites.find(s => hostOk(u.hostname.toLowerCase(), s.domains));
+      if (site) addHit(my, site, r);
+    }
+  };
+  let i = 0, stop = null;
+  const worker = async () => {
+    while (i < jobs.length && !stop) {
+      const job = jobs[i++];
+      try { await run(job); } catch (e) { if (e.code !== 'cancelled') { stop ||= e; my.ctl.abort(); } else stop ||= e; }
+      my.done++; if (my === S) draw();
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  // Follow up on other usernames people use for them (e.g. an extra letter on TikTok).
+  if (!stop && my === S) {
+    const alts = [...my.handles].sort((a, b) => b[1] - a[1]).map(e => e[0]).filter(h => h.toLowerCase().includes(name.toLowerCase().replace(/\s+/g, '')) || name.toLowerCase().replace(/\s+/g, '').includes(h.toLowerCase())).slice(0, 3);
+    const big = BIG.map(n => sites.find(s => s.name === n)).filter(Boolean);
+    if (alts.length && big.length) {
+      my.total++; draw();
+      try { await run({ q: `(${alts.map(a => `"${a}"`).join(' OR ')}) (${big.flatMap(s => s.domains.map(d => 'site:' + d)).slice(0, 12).join(' OR ')})` }); } catch (e) { if (e.code !== 'cancelled') stop = e; }
+      my.done++;
+    }
+  }
+  if (my !== S) return;
+  my.busy = false;
+  if (stop && stop.code !== 'cancelled') my.msg = ERR[stop.code] || ERR.other;
+  draw();
+}
+
+/* ---------- downloads ---------- */
+function report(title, groups) {
+  const item = r => `<div class="c"><b>${esc(r.title || r.handle || r.site)}</b><div class="m">${esc([r.handle, r.site, r.stats].filter(Boolean).join(' · '))}</div>${(r.about || r.snip) ? `<p>${esc(r.about || r.snip)}</p>` : ''}${r.recent?.length ? `<ul>${r.recent.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div class="m"><a href="${esc(r.url)}">${esc(r.url)}</a></div></div>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;color:#121212}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px;border-bottom:2px solid #e3ecf0;padding-bottom:4px}.c{border:1px solid #d6dfe4;border-radius:12px;padding:12px;margin:0 0 10px}.m{color:#5a6670;font-size:13px;overflow-wrap:anywhere}p{margin:6px 0 0}ul{margin:8px 0 0;padding-left:18px;font-size:14px}a{color:#2e6f8e}</style></head><body><h1>${esc(title)}</h1><div class="m">Made with People Finder on ${esc(new Date().toLocaleString())}</div>${groups.map(g => `<h2>${esc(g.name)}</h2>${g.items.map(item).join('')}`).join('')}</body></html>`;
+}
+function saveFile(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const fileSafe = s => s.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 60) || 'results';
+function download(kind) {
+  let title, groups, file;
+  if (kind === 'results') {
+    if (!S) return;
+    groups = allCats().map(c => ({ name: c.name, items: [...S.cards.values()].filter(x => x.cat === c.id) })).filter(g => g.items.length);
+    title = `People Finder: ${S.name}`; file = S.name;
+  } else {
+    const by = new Map();
+    for (const x of [...D.saved].sort((a, b) => (b.at || 0) - (a.at || 0))) { if (!by.has(x.name)) by.set(x.name, []); by.get(x.name).push(x); }
+    groups = [...by].map(([name, items]) => ({ name, items })); title = 'People Finder: saved'; file = 'saved';
+  }
+  if (!groups.length) return toast('Nothing to download yet.');
+  saveFile(`People Finder - ${fileSafe(file)}.html`, report(title, groups), 'text/html');
+  toast('Downloading. Find it in your Downloads.');
+}
+
+/* ---------- drawing ---------- */
+let view = 'search';
+const openCats = new Set();
+const shortUrl = u => { try { const x = new URL(u); const t = x.hostname.replace(/^www\./, '') + x.pathname.replace(/\/$/, ''); return t.length > 48 ? t.slice(0, 47) + '…' : t; } catch { return ''; } };
+
+function card(r, opt = {}) {
+  const saved = D.saved.some(x => x.url === r.url), title = r.title || r.handle || r.site, about = r.about || r.snip;
+  const act = opt.remove
+    ? `<button class="icon" data-a="unsave" data-v="${esc(opt.remove)}" aria-label="Remove from saved">✕</button>`
+    : `<button class="icon ${saved ? 'saved' : ''}" data-a="save" data-v="${esc(r.url)}" aria-label="${saved ? 'Saved. Tap to remove' : 'Save'}">${ICON.mark}</button>`;
+  return `<article class="card">
+    <div class="ctop"><span class="badge" style="background:${color(r.site)}" aria-hidden="true">${esc(initials(r.site))}</span>
+      <div class="ct"><div class="title">${esc(title)}</div>
+      <div class="meta">${esc([r.handle !== title && r.handle, r.site, r.stats].filter(Boolean).join(' · '))}</div></div>${act}</div>
+    ${about ? `<p>${esc(about)}</p>` : ''}
+    ${r.recent?.length ? `<ul class="recent">${r.recent.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    <div class="foot"><span>${esc(shortUrl(r.url))}</span><button class="link" data-a="copy" data-v="${esc(r.url)}">Copy link</button></div>
+  </article>`;
+}
+
+function vSetup() {
+  return `<div class="msg"><b>One-time setup: get your free search key</b>
+    <ol style="margin:8px 0 0;padding-left:20px">
+      <li>Tap <a href="https://serper.dev/api-key" target="_blank" rel="noopener">this link to Serper</a> and sign up (signing in with Google works). No card needed.</li>
+      <li>On the API Key page, tap the copy button next to your key.</li>
+      <li>Come back here, paste it in the box below, and tap Save.</li>
+    </ol></div>
+    <form class="f" data-form="key"><input id="keybox" name="key" placeholder="Paste your key here" autocomplete="off" required><button>Save</button></form>`;
+}
+
+function vHome() {
+  const n = allSites().filter(s => siteOn(s) && allCats().some(c => c.id === s.cat && catOn(c))).length;
+  let h = `<h2>People Finder</h2><p class="mute">Type a name or @handle above. It searches ${n} sites and shows what it finds, sorted into tabs.</p>`;
+  if (!D.key) h += vSetup();
+  if (D.favs.length) h += `<h3>Favorites</h3><div class="chips">${D.favs.slice(0, 12).map(f => `<button class="chip" data-a="go" data-v="${esc(f.name)}">★ ${esc(f.name)}</button>`).join('')}</div>`;
+  return h;
+}
+
+function vSearch() {
+  if (!S) return vHome();
+  const cards = [...S.cards.values()];
+  const has = allCats().filter(c => cards.some(x => x.cat === c.id));
+  if (!has.some(c => c.id === S.tab)) S.tab = has[0]?.id ?? null;
+  const fav = isFav(S.name);
+  let h = `<div class="row" style="margin-top:16px"><h2 style="margin:0;flex:1;overflow-wrap:anywhere">${esc(S.name)}</h2>
+    <button class="icon ${fav ? 'on' : ''}" data-a="fav" data-v="${esc(S.name)}" aria-label="${fav ? 'Remove from favorites' : 'Add to favorites'}">${ICON.star}</button></div>`;
+  if (S.kg?.about || S.kg?.type) h += `<p class="mute small" style="margin:4px 0 0">${esc([S.kg.title, S.kg.type].filter(Boolean).join(' · '))}${S.kg.about ? ` — ${esc(S.kg.about)}` : ''}</p>`;
+  const alts = [...new Set([...S.handles].sort((a, b) => b[1] - a[1]).map(e => e[0]).concat(cards.map(c => c.handle.replace(/^@/, '')).filter(Boolean)))]
+    .filter(a => a.toLowerCase() !== S.name.toLowerCase()).slice(0, 8);
+  if (alts.length) h += `<div class="chips"><span class="mute small" style="align-self:center">Also goes by</span>${alts.map(a => `<button class="chip" data-a="go" data-v="${esc(a)}">@${esc(a)}</button>`).join('')}</div>`;
+  if (S.msg) h += `<p class="msg">${esc(S.msg)}</p>`;
+  if (S.busy) h += `<div class="status"><div class="spin"></div><span style="flex:1">Searching… ${S.done} of ${S.total}</span><button class="link" data-a="stop">Stop</button></div>`;
+  if (has.length) {
+    h += `<div class="tabs" role="tablist">${has.map(c => `<button class="tab" role="tab" aria-selected="${c.id === S.tab}" data-a="tab" data-v="${esc(c.id)}">${esc(c.name)}<b>${cards.filter(x => x.cat === c.id).length}</b></button>`).join('')}</div>`;
+    h += cards.filter(x => x.cat === S.tab).sort((a, b) => (b.about ? 1 : 0) - (a.about ? 1 : 0)).map(c => card(c)).join('');
+    if (!S.busy) h += `<div class="row" style="justify-content:space-between;margin-top:14px"><span class="mute small">Same name doesn't always mean same person.</span><button class="dl" data-a="dl" data-v="results">${ICON.down}Download</button></div>`;
+  } else if (!S.busy && !S.msg) h += `<div class="empty">Nothing public turned up for “${esc(S.name)}” on your sites.<br>Try a different spelling or their @handle.</div>`;
+  return h;
+}
+
+function vSaved() {
+  if (!D.saved.length) return `<h2>Saved</h2><div class="empty">Nothing saved yet.<br>Tap the bookmark on any result to keep it here.</div>`;
+  const by = new Map();
+  for (const x of [...D.saved].sort((a, b) => (b.at || 0) - (a.at || 0))) { if (!by.has(x.name)) by.set(x.name, []); by.get(x.name).push(x); }
+  return `<div class="row" style="margin-top:16px"><h2 style="margin:0;flex:1">Saved</h2><button class="dl" data-a="dl" data-v="saved">${ICON.down}Download</button></div>`
+    + [...by].map(([name, items]) => `<div class="group">${esc(name)}</div>${items.map(x => card(x, { remove: x.id })).join('')}`).join('');
+}
+
+function vFavs() {
+  let h = `<h2>Favorites</h2><form class="f" data-form="fav"><input id="favname" name="name" placeholder="Add a name" maxlength="80" required><button>Add</button></form>`;
+  if (!D.favs.length) return h + `<div class="empty">No favorites yet.<br>Tap the star next to a name after you search.</div>`;
+  return h + `<div style="margin-top:12px">${D.favs.map(f => `<div class="frow"><span style="color:var(--gold)">★</span><button class="nm" data-a="go" data-v="${esc(f.name)}">${esc(f.name)}</button><button class="x" data-a="unfav" data-v="${esc(f.id)}" aria-label="Remove ${esc(f.name)}">✕</button></div>`).join('')}</div>`;
+}
+
+function vSettings() {
+  let h = `<h2>Settings</h2>`;
+  h += `<h3>Search key</h3>` + (D.key
+    ? `<p class="small" style="margin:0">Key saved (ends in ${esc(D.key.slice(-4))}). Searches used on this phone: ${D.used}. Serper's free allowance is 2,500, and each name you look up uses about 10.</p><button class="link" data-a="newkey">Change key</button>`
+    : vSetup());
+  h += `<h3>Templates</h3><div class="chips" style="margin:0"><button class="chip" data-a="tpl" data-v="all">Everything</button>${D.tpls.map(t => `<span class="row" style="gap:0"><button class="chip" data-a="tpl" data-v="${esc(t.id)}">${esc(t.name)}</button><button class="x" data-a="deltpl" data-v="${esc(t.id)}" aria-label="Delete template ${esc(t.name)}">✕</button></span>`).join('')}</div>
+    <form class="f" data-form="tpl"><input id="tplname" name="name" placeholder="Name what's turned on now" maxlength="40" required><button>Save</button></form>`;
+  h += `<h3>Categories and sites</h3><form class="f" data-form="cat" style="margin:0 0 10px"><input id="catname" name="name" placeholder="New category name" maxlength="40" required><button>Add category</button></form><div class="list">`;
+  for (const c of allCats()) {
+    const ss = allSites().filter(x => x.cat === c.id), on = catOn(c), open = openCats.has(c.id);
+    h += `<div class="cat"><div class="chead">
+      <button class="cname" data-a="exp" data-v="${esc(c.id)}" aria-expanded="${open}">${esc(c.name)}<span class="mute">${ss.filter(x => !D.offSites[x.id]).length} of ${ss.length}</span><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="switch" role="switch" aria-checked="${on}" aria-label="Search ${esc(c.name)}" data-a="cat" data-v="${esc(c.id)}"></button></div>`;
+    if (open) h += `<div class="cbody">
+      <div class="chips" style="margin-top:0">${ss.map(x => `<span class="row" style="gap:0"><button class="sc" aria-pressed="${!D.offSites[x.id]}" data-a="site" data-v="${esc(x.id)}">${esc(x.name)}</button>${x.custom ? `<button class="x" data-a="delsite" data-v="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">✕</button>` : ''}</span>`).join('') || '<span class="mute small">No sites yet</span>'}</div>
+      <form class="f" data-form="site" data-cat="${esc(c.id)}"><input id="sn-${esc(c.id)}" name="name" placeholder="Site name" maxlength="40" required><input id="sd-${esc(c.id)}" name="domain" placeholder="example.com" required><button>Add site</button></form>
+      ${c.custom ? `<button class="link" data-a="delcat" data-v="${esc(c.id)}">Remove this category</button>` : ''}</div>`;
+    h += `</div>`;
+  }
+  h += `</div><h3>Backup</h3><p class="small mute" style="margin:0">Everything is kept in this browser. Make a backup file so nothing is lost if the browser is cleared.</p>
+    <div class="row" style="margin-top:8px"><button class="dl" data-a="backup">${ICON.down}Back up</button><button class="dl" data-a="restore">Restore</button><input type="file" id="restorefile" accept=".json,application/json" hidden></div>`;
+  return h;
+}
+
+function draw() {
+  document.querySelectorAll('nav button').forEach(b => b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('#view').innerHTML = view === 'saved' ? vSaved() : view === 'favs' ? vFavs() : view === 'settings' ? vSettings() : vSearch();
+}
+
+/* ---------- taps and forms ---------- */
+const findCard = url => S ? [...S.cards.values()].find(x => x.url === url) : null;
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (a === 'view') { view = v; draw(); scrollTo(0, 0); }
+  else if (a === 'go') search(v);
+  else if (a === 'tab') { S.tab = v; draw(); }
+  else if (a === 'stop') S?.ctl.abort();
+  else if (a === 'dl') download(v);
+  else if (a === 'copy') { try { await navigator.clipboard.writeText(v); toast('Link copied'); } catch { toast("Couldn't copy. Long-press the address to copy it."); } }
+  else if (a === 'save') {
+    const old = D.saved.find(x => x.url === v);
+    if (old) { D.saved = D.saved.filter(x => x !== old); toast('Removed from saved'); }
+    else { const c = findCard(v); if (!c) return; D.saved.unshift({ ...c, id: newId(), name: S.name, at: Date.now() }); toast('Saved'); }
+    persist(); draw();
+  }
+  else if (a === 'unsave') { D.saved = D.saved.filter(x => x.id !== v); persist(); draw(); }
+  else if (a === 'fav') {
+    const f = D.favs.find(x => x.name.toLowerCase() === v.toLowerCase());
+    if (f) D.favs = D.favs.filter(x => x !== f); else D.favs.unshift({ id: newId(), name: v, at: Date.now() });
+    persist(); draw();
+  }
+  else if (a === 'unfav') { D.favs = D.favs.filter(x => x.id !== v); persist(); draw(); }
+  else if (a === 'exp') { openCats.has(v) ? openCats.delete(v) : openCats.add(v); draw(); }
+  else if (a === 'cat' || a === 'site') { const m = a === 'cat' ? D.offCats : D.offSites; if (m[v]) delete m[v]; else m[v] = 1; persist(); draw(); }
+  else if (a === 'tpl') {
+    const t = v === 'all' ? { name: 'Everything', offCats: {}, offSites: {} } : D.tpls.find(x => x.id === v);
+    if (t) { D.offCats = { ...t.offCats }; D.offSites = { ...t.offSites }; persist(); draw(); toast(`Using “${t.name}”`); }
+  }
+  else if (a === 'deltpl') { D.tpls = D.tpls.filter(x => x.id !== v); persist(); draw(); }
+  else if (a === 'delsite') { D.sites = D.sites.filter(x => x.id !== v); persist(); draw(); }
+  else if (a === 'delcat') { D.sites = D.sites.filter(x => x.cat !== v); D.cats = D.cats.filter(x => x.id !== v); persist(); draw(); }
+  else if (a === 'newkey') { D.key = ''; persist(); draw(); $('#keybox')?.focus(); }
+  else if (a === 'backup') { saveFile('People Finder backup.json', JSON.stringify({ ...D, key: '' }, null, 1), 'application/json'); toast('Backup downloading. Your key is left out of it.'); }
+  else if (a === 'restore') $('#restorefile').click();
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'restorefile') return;
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { const x = JSON.parse(t); D = { ...blank(), ...x, key: D.key || x.key || '' }; persist(); draw(); toast('Restored'); }).catch(() => toast("That file couldn't be read."));
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form'); if (!f) return;
+  e.preventDefault();
+  if (f.id === 'sf') return search($('#q').value);
+  const d = Object.fromEntries(new FormData(f)), name = str(d.name, 80), kind = f.dataset.form;
+  if (kind === 'key') {
+    const k = String(d.key || '').trim();
+    if (!/^[A-Za-z0-9_-]{20,}$/.test(k)) return toast("That doesn't look like a key. Copy it again from Serper.");
+    D.key = k; persist(); toast('Key saved. You can search now.');
+  }
+  else if (kind === 'fav' && name) { if (!isFav(name)) D.favs.unshift({ id: newId(), name, at: Date.now() }); }
+  else if (kind === 'cat' && name) { const id = 'c' + newId(); D.cats.push({ id, name: str(name, 40), custom: true }); openCats.add(id); toast('Category added. Add its sites in the list below.'); }
+  else if (kind === 'tpl' && name) { D.tpls.push({ id: newId(), name: str(name, 40), offCats: { ...D.offCats }, offSites: { ...D.offSites } }); toast('Template saved'); }
+  else if (kind === 'site' && name) {
+    const dom = String(d.domain || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[/?#\s]/)[0];
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(dom)) return toast('Type the address like example.com');
+    if (blocked(dom)) return toast("That site can't be added.");
+    D.sites.push({ id: 'u' + newId(), cat: f.dataset.cat, name: str(name, 40), domains: [dom], custom: true }); openCats.add(f.dataset.cat); toast(`${str(name, 40)} added`);
+  } else return;
+  persist(); draw();
+});
+document.addEventListener('focusin', e => { if (e.target.matches('input')) document.body.classList.add('typing'); });
+document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches('input')) document.body.classList.remove('typing'); }, 50));
+
+draw();
+
+}
+</script>
+</body>
+</html>

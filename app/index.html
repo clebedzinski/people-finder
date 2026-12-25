@@ -44,7 +44,7 @@ header{background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px
 </header>
 
 <style>
-main{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+#view{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 h2{font:600 26px/1.1 "Source Serif 4",Georgia,serif;margin:16px 0 4px}
 .row{display:flex;align-items:center;gap:8px}
 .icon{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:12px;color:var(--mute);flex:none}
@@ -115,6 +115,7 @@ nav svg.i{width:22px;height:22px}
 nav button[aria-current=page]{color:var(--pri);font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;font-size:14px;z-index:20;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
+body.typing nav{display:none}
 </style>
 <nav aria-label="Sections">
   <div class="wrap">
@@ -535,7 +536,7 @@ function vSites() {
   let h = `<h2>Sites</h2><p class="mute small" style="margin:0">Choose what gets searched. Tap a category to see or add sites.</p>`;
   h += `<h3>Templates</h3><div class="chips" style="margin:0"><button class="chip" data-a="tpl" data-v="all">Everything</button>${D.tpls.map(t => `<span class="row" style="gap:0"><button class="chip" data-a="tpl" data-v="${esc(t.id)}">${esc(t.name)}</button><button class="x" data-a="deltpl" data-v="${esc(t.id)}" aria-label="Delete template ${esc(t.name)}">✕</button></span>`).join('')}</div>
     <form class="f" data-form="tpl"><input id="tplname" name="name" placeholder="Name what's turned on now" maxlength="40" required><button>Save</button></form>`;
-  h += `<h3>Categories</h3><div class="list">`;
+  h += `<h3>Categories</h3><form class="f" data-form="cat" style="margin:0 0 10px"><input id="catname" name="name" placeholder="New category name" maxlength="40" required><button>Add category</button></form><div class="list">`;
   for (const c of allCats()) {
     const ss = allSites().filter(x => x.cat === c.id), on = !s.offCats[c.id], open = openCats.has(c.id);
     const nOn = ss.filter(x => !s.offSites[x.id]).length;
@@ -548,7 +549,7 @@ function vSites() {
       ${c.custom ? `<button class="link" data-a="delcat" data-v="${esc(c.id)}">Remove this category</button>` : ''}</div>`;
     h += `</div>`;
   }
-  h += `</div><h3>Add a category</h3><form class="f" data-form="cat"><input id="catname" name="name" placeholder="Category name" maxlength="40" required><button>Add</button></form>`;
+  h += `</div>`;
   if (store.err) h += `<p class="msg">${esc(store.err)}</p>`;
   return h;
 }
@@ -610,7 +611,7 @@ document.addEventListener('submit', async e => {
   const d = Object.fromEntries(new FormData(f)), name = str(d.name, 80);
   const kind = f.dataset.form;
   if (kind === 'fav' && name) { if (!isFav(name)) await put('favs', { id: newId(), name, at: Date.now() }); }
-  else if (kind === 'cat' && name) { const id = 'c' + newId(); await put('cats', { id, name: str(name, 40), custom: true }); openCats.add(id); toast('Category added. Add sites to it above.'); }
+  else if (kind === 'cat' && name) { const id = 'c' + newId(); await put('cats', { id, name: str(name, 40), custom: true }); openCats.add(id); toast('Category added. Add its sites in the list below.'); }
   else if (kind === 'tpl' && name) { const s = sel(); await put('tpls', { id: newId(), name: str(name, 40), offCats: { ...s.offCats }, offSites: { ...s.offSites } }); toast('Template saved'); }
   else if (kind === 'site' && name) {
     const dom = String(d.domain || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[/?#\s]/)[0];
@@ -623,6 +624,10 @@ document.addEventListener('submit', async e => {
   } else return;
   draw();
 });
+
+/* hide the bottom bar while typing so it can't cover the box or button */
+document.addEventListener('focusin', e => { if (e.target.matches('input')) document.body.classList.add('typing'); });
+document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement?.matches('input')) document.body.classList.remove('typing'); }, 50));
 
 /* ---------- keep the typed name and screen across page updates ---------- */
 addEventListener('claude:export', e => {
